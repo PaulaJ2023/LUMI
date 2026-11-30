@@ -123,3 +123,11 @@ Essas decisões apoiam principalmente visibilidade do estado do sistema, consist
 ## Licença
 
 A definir pela equipe do projeto.
+
+### Arquivos da base de conhecimento
+
+A estrutura inicial foi adicionada ao repositório:
+- `knowledge-base/base-conhecimento.md`: evidências da pesquisa, regras de resposta, agentes, fluxo de atendimento, modelos de resposta e pendências para validação institucional.
+- `knowledge-base/intents.json`: catálogo estruturado com 8 intenções iniciais, agentes responsáveis, exemplos de perguntas, fontes necessárias e limites de resposta.
+
+**Status da base:** a pesquisa dos estudantes está incorporada de forma agregada. O conteúdo institucional oficial (calendários, procedimentos, regras, valores e canais) ainda precisa ser coletado e validado antes de a LUMI responder esses pontos como fatos.
