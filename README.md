@@ -95,11 +95,20 @@ O protótipo utiliza HTML, CSS e JavaScript puro. O histórico demonstrativo é 
 
 A interface busca aplicar as 10 heurísticas de usabilidade de Jakob Nielsen: visibilidade do estado do sistema; correspondência com o mundo real; controle e liberdade; consistência; prevenção de erros; reconhecimento em vez de memorização; flexibilidade e eficiência; design minimalista; reconhecimento e recuperação de erros; ajuda e documentação.
 
-## Identidade visual
+## Identidade visual e temas
 
-- Lavanda, menta, rosa suave e creme.
+- Dois temas selecionáveis: **claro** e **escuro**.
+- A escolha do tema fica salva no navegador para as próximas visitas.
+- Na primeira visita, o protótipo considera a preferência de aparência do dispositivo, quando disponível.
+- Lavanda, menta, rosa suave e creme no tema claro; tons escuros com contraste confortável no tema escuro.
 - Interface minimalista, acolhedora e responsiva.
 - Linguagem em português brasileiro (pt-BR).
+
+### Acessibilidade e heurísticas de Nielsen
+
+A alternância de tema é feita por botões com nomes explícitos e estado acessível (`aria-pressed`), sem depender apenas de cor ou ícone. O foco do teclado permanece visível, os controles são nativos e utilizáveis por teclado, e a preferência é persistida para dar previsibilidade. O tema escuro mantém hierarquia visual, legibilidade e estados de navegação reconhecíveis. A interface também respeita a preferência do sistema por movimento reduzido.
+
+Essas decisões apoiam principalmente visibilidade do estado do sistema, consistência e padrões, reconhecimento em vez de memorização, flexibilidade e eficiência, prevenção de erros e design minimalista.
 
 ## Segurança e responsabilidade
 
