@@ -40,6 +40,53 @@ body{background:#eeebe9}
 .notice{background:#f4efe5;border-color:#e9dfca;color:#786846}
 .action-row{border-color:#e8e2e9}
 
+
+/* Temas acessíveis: contraste, foco visível e preferência persistente */
+:root{--surface:#fdfcfb;--surface-soft:#eee9f1;--focus:#806b9f}
+.theme-switch{display:flex;gap:3px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface-soft)}
+.theme-btn{border:0;border-radius:8px;padding:7px 9px;background:transparent;color:var(--muted);font-size:11px;font-weight:650;white-space:nowrap}
+.theme-btn[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 5px #241b321a}
+button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+body[data-theme="dark"]{color-scheme:dark;--cream:#17151d;--ink:#f0ecf5;--muted:#c0b8ca;--white:#24212c;--line:#40394a;--accent:#c0a9e5;--lav:#393047;--lav2:#55436d;--mint:#263d35;--pink:#493540;--green:#9ac9ae;--shadow:0 12px 35px #00000035;--surface:#25212d;--surface-soft:#302a39;--focus:#d3b9ff;background:#17151d;color:var(--ink)}
+body[data-theme="dark"] .shell,body[data-theme="dark"] .main{background:#1d1a24}
+body[data-theme="dark"] .sidebar{background:#211d29;border-color:var(--line)}
+body[data-theme="dark"] .topbar{background:#1d1a24;border-color:var(--line)}
+body[data-theme="dark"] .card{background:var(--surface);border-color:var(--line);box-shadow:var(--shadow)}
+body[data-theme="dark"] .nav-btn{color:#d0c8d8}
+body[data-theme="dark"] .nav-btn:hover,body[data-theme="dark"] .nav-btn.active{background:#393047;color:#eadfff}
+body[data-theme="dark"] .prototype-note{background:#263d35;color:#c4e0d1}
+body[data-theme="dark"] .tag,body[data-theme="dark"] .pill{background:#393047;color:#e1d4f4}
+body[data-theme="dark"] .pill.good{background:#263d35;color:#c4e0d1}
+body[data-theme="dark"] .pill.warn{background:#493b27;color:#f1d7a5}
+body[data-theme="dark"] .btn.ghost{background:#393047;color:#e1d4f4}
+body[data-theme="dark"] .btn.soft{background:#263d35;color:#c4e0d1}
+body[data-theme="dark"] .quick{background:#25212d;border-color:var(--line);color:var(--ink)}
+body[data-theme="dark"] .quick:hover{background:#302a39;border-color:#77618f}
+body[data-theme="dark"] .msg.bot{background:#302a39;border-color:#494052;color:#f0ecf5}
+body[data-theme="dark"] .msg.user{background:#263d35;color:#e4f2e9}
+body[data-theme="dark"] .composer,body[data-theme="dark"] .field{background:#211d29;border-color:var(--line);color:var(--ink)}
+body[data-theme="dark"] .composer input,body[data-theme="dark"] input{background:transparent;color:var(--ink)}
+body[data-theme="dark"] .composer input::placeholder{color:#aaa1b4}
+body[data-theme="dark"] .tip{background:#393327;color:#e8d9b9}
+body[data-theme="dark"] .notice{background:#393327;border-color:#665638;color:#f0dfb7}
+body[data-theme="dark"] .track{background:#40394a}
+body[data-theme="dark"] .table th{color:#c0b8ca;border-color:var(--line)}
+body[data-theme="dark"] .table td,body[data-theme="dark"] .test-row{border-color:var(--line)}
+body[data-theme="dark"] .action-row{border-color:var(--line)}
+body[data-theme="dark"] .action-icon,body[data-theme="dark"] .agent-icon{background:#393047;color:#eadfff}
+body[data-theme="dark"] .mode-switch{background:#302a39}
+body[data-theme="dark"] .mode-switch button{color:#c0b8ca}
+body[data-theme="dark"] .mode-switch button.active{background:#494052;color:#fff}
+body[data-theme="dark"] .theme-switch{background:#302a39;border-color:var(--line)}
+body[data-theme="dark"] .theme-btn{color:#c0b8ca}
+body[data-theme="dark"] .theme-btn[aria-pressed="true"]{background:#51465f;color:#fff}
+body[data-theme="dark"] .crumb,body[data-theme="dark"] .section-sub,body[data-theme="dark"] .stat-label,body[data-theme="dark"] .stat-foot,body[data-theme="dark"] .quick span,body[data-theme="dark"] .agent-card p,body[data-theme="dark"] .action-row small,body[data-theme="dark"] .test-row small{color:var(--muted)}
+body[data-theme="dark"] .footer-note,body[data-theme="dark"] .msg-meta{color:#aaa1b4}
+body[data-theme="dark"] .status{color:#a9d2ba}
+body[data-theme="dark"] .dot{background:#8bc7a5}
+@media(max-width:650px){.top-actions{flex-wrap:wrap}.theme-switch{order:3}.status{order:1}.mode-switch{order:2}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
 </style>
 </head>
 <body>
