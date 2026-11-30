@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="LUMI — assistente virtual universitária em desenvolvimento.">
+  <title>LUMI | Sua universidade mais perto</title>
+  <style>
+    :root{--lav:#eee8fa;--lav2:#d9ccef;--mint:#e3f3ec;--pink:#f8e8ef;--cream:#fffaf2;--ink:#393447;--muted:#817b8d;--white:#fff;--line:#eeeaf2;--accent:#8d73bd}
+    *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+    button,input{font:inherit}.app{min-height:100vh;display:grid;grid-template-columns:260px 1fr;max-width:1440px;margin:auto;background:#fff}
+    aside{background:#fbf9fe;border-right:1px solid var(--line);padding:28px 20px;display:flex;flex-direction:column;gap:28px}
+    .brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:15px;background:linear-gradient(145deg,#e5daf7,#d9eee4);display:grid;place-items:center;color:#71599f;font-weight:800;font-size:20px}.brand strong{font-size:22px;letter-spacing:1.5px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+    .nav-label{font-size:10px;letter-spacing:1.4px;color:#a29baa;font-weight:700;margin:0 0 10px 10px}.nav-item{padding:12px 13px;border-radius:12px;color:#716b7d;font-size:14px;margin:4px 0}.nav-item.active{background:var(--lav);color:#654f91;font-weight:650}.side-note{margin-top:auto;background:var(--mint);padding:16px;border-radius:16px;font-size:12px;line-height:1.6;color:#527568}
+    main{display:flex;flex-direction:column;min-height:100vh}.topbar{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5%;}.status{font-size:12px;color:#658b7c;display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:#7eb69c}
+    .content{width:min(850px,90%);margin:0 auto;display:flex;flex-direction:column;flex:1;padding:55px 0 28px}.intro{text-align:center;margin-bottom:34px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.8px;color:var(--accent);font-weight:700}.intro h1{font-size:clamp(28px,4vw,42px);font-weight:650;letter-spacing:-1.4px;margin:12px 0}.intro p{color:var(--muted);font-size:15px;line-height:1.7;margin:0 auto;max-width:540px}
+    .suggestions{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:10px 0 28px}.suggestion{border:1px solid var(--line);background:#fff;border-radius:15px;padding:16px;text-align:left;color:var(--ink);cursor:pointer;transition:.2s}.suggestion:hover{border-color:#c9b8e5;transform:translateY(-2px)}.suggestion b{display:block;font-size:13px;margin-bottom:5px}.suggestion span{font-size:12px;color:var(--muted)}
+    .chat{display:flex;flex-direction:column;gap:14px;margin-top:auto}.messages{display:flex;flex-direction:column;gap:12px}.msg{max-width:82%;padding:14px 17px;border-radius:17px;font-size:14px;line-height:1.65}.bot{align-self:flex-start;background:#f5f1fb;border:1px solid #eee7f8}.user{align-self:flex-end;background:#e6f3ed}.composer{display:flex;gap:10px;border:1px solid #e9e3ef;border-radius:18px;padding:8px;background:#fff;box-shadow:0 8px 28px #3c2d5410}.composer input{border:0;outline:0;flex:1;padding:10px 12px;min-width:0;color:var(--ink)}.send{border:0;border-radius:13px;background:#8d73bd;color:#fff;padding:0 20px;cursor:pointer}.send:hover{background:#765ca7}.disclaimer{text-align:center;color:#aaa3b0;font-size:10px;margin:12px 0 0}
+    @media(max-width:720px){.app{grid-template-columns:1fr}aside{display:none}.topbar{height:64px;padding:0 5%}.content{padding:42px 0 22px}.suggestions{grid-template-columns:1fr}.msg{max-width:94%}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="logo">L</div><div><strong>LUMI</strong><small>Assistente universitária</small></div></div>
+    <div><p class="nav-label">MENU</p><div class="nav-item active">✧ &nbsp; Início</div><div class="nav-item">▤ &nbsp; Conversas</div><div class="nav-item">♡ &nbsp; Ajuda e suporte</div></div>
+    <div class="side-note"><strong>Um passo de cada vez. 💜</strong><br>Estamos construindo uma experiência mais simples para a vida universitária.</div>
+  </aside>
+  <main>
+    <header class="topbar"><span style="font-size:13px;color:#777182">Área do estudante</span><span class="status"><i class="dot"></i> Protótipo em desenvolvimento</span></header>
+    <section class="content">
+      <div class="intro"><div class="eyebrow">Sua universidade, mais perto</div><h1>Oi! Como posso te ajudar?</h1><p>Sou a LUMI, sua assistente universitária. Conte o que você precisa e vamos encontrar o melhor caminho juntos.</p></div>
+      <div class="suggestions" id="suggestions">
+        <button class="suggestion" data-question="Quais documentos preciso para resolver uma solicitação acadêmica?"><b>✧ Assuntos acadêmicos</b><span>Documentos, matrícula e secretaria</span></button>
+        <button class="suggestion" data-question="Onde posso consultar informações financeiras?"><b>♡ Assuntos financeiros</b><span>Mensalidades e pagamentos</span></button>
+        <button class="suggestion" data-question="Como encontro o calendário acadêmico?"><b>▦ Vida universitária</b><span>Calendário e avaliações</span></button>
+        <button class="suggestion" data-question="Como posso falar com uma pessoa da instituição?"><b>☏ Atendimento humano</b><span>Encontre o canal de suporte adequado</span></button>
+      </div>
+      <div class="chat"><div class="messages" id="messages" aria-live="polite"></div><form class="composer" id="chatForm"><input id="question" autocomplete="off" placeholder="Escreva sua dúvida aqui..." aria-label="Digite sua dúvida"><button class="send" type="submit" aria-label="Enviar mensagem">Enviar</button></form><p class="disclaimer">Protótipo acadêmico: as respostas ainda não estão conectadas a uma IA nem à base oficial da instituição.</p></div>
+    </section>
+  </main>
+</div>
+<script>
+  const messages=document.getElementById('messages'),input=document.getElementById('question');
+  function reply(q){const t=q.toLowerCase();if(t.includes('humano')||t.includes('pessoa'))return 'Podemos incluir o encaminhamento para atendimento humano na versão integrada. Os canais oficiais ainda precisam ser confirmados antes de serem exibidos aqui.';if(t.includes('financeir')||t.includes('mensalidade')||t.includes('pagamento'))return 'Essa dúvida será direcionada ao agente financeiro da LUMI. Estamos preparando a base com informações institucionais verificadas; por enquanto, não vou inventar prazos, valores ou procedimentos.';if(t.includes('calendário')||t.includes('avaliação')||t.includes('vida universitária'))return 'Essa solicitação será tratada pelo agente de vida acadêmica. O calendário e as datas precisam ser confirmados em uma fonte oficial antes de eu apresentar uma resposta.';if(t.includes('documento')||t.includes('matrícula')||t.includes('secretaria')||t.includes('acadêm'))return 'Essa dúvida será direcionada ao agente acadêmico. Para responder corretamente, vamos utilizar as orientações oficiais da instituição, sem presumir documentos ou etapas.';return 'Entendi sua dúvida! Na próxima etapa, vou conectar a LUMI aos agentes especialistas e à base de conhecimento verificada para oferecer uma resposta mais completa. Por enquanto, este é um protótipo de interface.'}
+  function add(text,kind){const el=document.createElement('div');el.className='msg '+kind;el.textContent=text;messages.appendChild(el);messages.scrollIntoView({behavior:'smooth',block:'end'});}
+  function send(q){if(!q.trim())return;add(q,'user');input.value='';setTimeout(()=>add(reply(q),'bot'),250);}
+  document.getElementById('chatForm').addEventListener('submit',e=>{e.preventDefault();send(input.value)});
+  document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>send(b.dataset.question)));
+</script>
+</body>
+</html>
