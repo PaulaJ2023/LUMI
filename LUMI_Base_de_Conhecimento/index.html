@@ -1,0 +1,1225 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f8f6fb">
+<title>LUMI | Assistente Universitária</title>
+
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f8f6fb;
+  --surface: #ffffff;
+  --surface2: #f1edf7;
+  --text: #302b3b;
+  --muted: #777184;
+  --primary: #9276bd;
+  --primary-hover: #795ca5;
+  --border: #e9e3ef;
+  --green: #77ae99;
+  --pink: #e9b9cc;
+  --shadow: 0 5px 24px rgba(50,35,70,.06);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #191720;
+  --surface: #24212d;
+  --surface2: #302b3b;
+  --text: #f1edf7;
+  --muted: #b3aabd;
+  --primary: #b59bdd;
+  --primary-hover: #c9b4eb;
+  --border: #3b3547;
+  --green: #91c7ad;
+  --pink: #e6b4c9;
+  --shadow: 0 5px 24px rgba(0,0,0,.16);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  transition: background .2s, color .2s;
+}
+
+button, input { font: inherit; }
+
+button {
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+}
+
+/* BARRA LATERAL */
+
+.sidebar {
+  width: 245px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 25px 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  flex-shrink: 0;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 8px;
+}
+
+.logo-icon {
+  width: 43px;
+  height: 43px;
+  border-radius: 15px;
+  background: var(--surface2);
+  display: grid;
+  place-items: center;
+  color: var(--primary);
+  font-size: 25px;
+  font-weight: bold;
+}
+.logo-icon svg { display:block; width:25px; height:25px; }
+
+.logo h1 {
+  font-size: 22px;
+  letter-spacing: 2px;
+  margin: 0;
+}
+
+.logo small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.nav-label {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 1.3px;
+  padding: 0 10px;
+  margin-bottom: 9px;
+}
+
+.nav-btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  margin-bottom: 5px;
+  font-size: 13px;
+}
+
+.nav-btn:hover {
+  background: var(--surface2);
+  color: var(--text);
+}
+
+.nav-btn.active {
+  background: var(--surface2);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.nav-icon {
+  font-size: 18px;
+  width: 23px;
+  text-align: center;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  padding-top: 17px;
+}
+
+/* CONTEÚDO */
+
+.main {
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar {
+  height: 76px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 35px;
+  gap: 15px;
+}
+
+.topbar-title {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.theme-switch {
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  gap: 3px;
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  background: var(--bg);
+}
+
+.theme-btn {
+  border: 0;
+  border-radius: 25px;
+  padding: 8px 12px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 12px;
+}
+
+.theme-btn[aria-pressed="true"] {
+  background: var(--primary);
+  color: white;
+}
+
+.content {
+  max-width: 1250px;
+  padding: 35px;
+  margin: auto;
+}
+
+.page { display: none; }
+.page.active { display: block; }
+
+.welcome {
+  margin-bottom: 27px;
+}
+
+.welcome h2 {
+  font-size: 28px;
+  margin: 0 0 9px;
+  font-weight: 650;
+}
+
+.welcome p {
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.eyebrow {
+  color: var(--primary);
+  font-size: 11px;
+  letter-spacing: 1.3px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+/* CARTÕES */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 17px;
+  margin: 25px 0;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 21px;
+  box-shadow: var(--shadow);
+}
+
+.card-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  background: var(--surface2);
+  margin-bottom: 15px;
+}
+
+.card h3 {
+  font-size: 14px;
+  margin: 0 0 7px;
+}
+
+.card p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.card button { margin-top: 14px; }
+
+.section-title {
+  font-size: 17px;
+  margin: 30px 0 15px;
+}
+
+/* BOTÕES */
+
+.btn {
+  border: 0;
+  background: var(--primary);
+  color: white;
+  padding: 11px 17px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.btn:hover { background: var(--primary-hover); }
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.btn-outline:hover { background: var(--surface2); }
+
+/* CHAT */
+
+.chat-layout {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 260px;
+  gap: 18px;
+}
+
+.chat-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  min-height: 480px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.chat-header {
+  padding: 17px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.online {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #75b899;
+}
+
+.chat-header small { color: var(--muted); }
+
+.messages {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.message {
+  max-width: 82%;
+  padding: 13px 15px;
+  border-radius: 15px;
+  background: var(--surface2);
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.message.user {
+  align-self: flex-end;
+  background: var(--primary);
+  color: white;
+}
+
+.chat-input {
+  display: flex;
+  gap: 9px;
+  padding: 15px;
+  border-top: 1px solid var(--border);
+}
+
+.chat-input input {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  padding: 13px;
+  border-radius: 10px;
+}
+
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.suggestion {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  font-size: 12px;
+}
+
+.suggestion:hover {
+  border-color: var(--primary);
+  background: var(--surface2);
+}
+
+/* DASHBOARD */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 16px;
+}
+
+.stat-number {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 12px 0 5px;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.bar-row {
+  margin: 19px 0;
+}
+
+.bar-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.bar-bg {
+  height: 9px;
+  border-radius: 20px;
+  background: var(--surface2);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 20px;
+  background: var(--primary);
+}
+
+.tag {
+  display: inline-block;
+  background: var(--surface2);
+  color: var(--primary);
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  margin: 3px;
+}
+
+/* TABELAS */
+
+.table-wrap { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+th, td {
+  text-align: left;
+  padding: 14px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+th { color: var(--muted); }
+
+/* AGENTES */
+
+.agent-status {
+  color: var(--green);
+  font-size: 11px;
+  font-weight: bold;
+}
+
+/* RESPONSIVIDADE */
+
+@media(max-width: 850px) {
+  .sidebar { width: 205px; }
+  .content { padding: 25px 18px; }
+  .chat-layout { grid-template-columns: 1fr; }
+  .suggestions { flex-direction: row; flex-wrap: wrap; }
+  .suggestion { flex: 1; min-width: 130px; }
+}
+
+@media(max-width: 600px) {
+  .app { display: block; }
+  .sidebar {
+    width: 100%;
+    padding: 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar nav { display: flex; flex-wrap: wrap; gap: 5px; }
+  .sidebar .nav-label { width: 100%; }
+  .nav-btn { width: auto; margin: 0; padding: 9px; font-size: 11px; }
+  .nav-icon { display: none; }
+  .sidebar-footer { display: none; }
+  .topbar { padding: 0 15px; height: 68px; }
+  .theme-btn { padding: 8px; }
+  .content { padding: 22px 15px; }
+  .welcome h2 { font-size: 23px; }
+  .cards, .stats { grid-template-columns: 1fr; }
+  .topbar-title { display: none; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<aside class="sidebar">
+
+  <div class="logo">
+    <div class="logo-icon" aria-label="Símbolo da LUMI"><svg viewBox="0 0 32 32" width="25" height="25" aria-hidden="true" focusable="false"><path d="M26.5 5.5C15 5.8 7.2 9.1 6.2 17.2c-.5 4.1 2.1 7.1 5.8 7.1 8.1 0 11.9-8.2 14.5-18.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 27c4.5-6.2 9.1-10.5 16.3-15.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+    <div>
+      <h1>LUMI</h1>
+      <small>SUA UNIVERSIDADE, MAIS PERTO.</small>
+    </div>
+  </div>
+
+  <nav aria-label="Navegação principal">
+
+    <div class="nav-label">ÁREA DO ALUNO</div>
+
+    <button class="nav-btn active" data-page="home">
+      <span class="nav-icon">⌂</span> Início
+    </button>
+
+    <button class="nav-btn" data-page="chat">
+      <span class="nav-icon">♡</span> Conversar com a LUMI
+    </button>
+
+    <button class="nav-btn" data-page="services">
+      <span class="nav-icon">▤</span> Serviços acadêmicos
+    </button>
+
+    <div class="nav-label" style="margin-top:22px">
+      ADMINISTRAÇÃO
+    </div>
+
+    <button class="nav-btn" data-page="dashboard">
+      <span class="nav-icon">▦</span> Dashboard
+    </button>
+
+    <button class="nav-btn" data-page="agents">
+      <span class="nav-icon">✧</span> Agentes de IA
+    </button>
+
+    <button class="nav-btn" data-page="knowledge">
+      <span class="nav-icon">▧</span> Base de conhecimento
+    </button>
+
+    <button class="nav-btn" data-page="research">
+      <span class="nav-icon">♡</span> Pesquisa dos alunos
+    </button>
+
+  </nav>
+
+  <div class="sidebar-footer">
+    <div style="font-size:12px;font-weight:600">LUMI · Projeto de Extensão</div>
+    <small style="color:var(--muted)">Protótipo acadêmico</small>
+  </div>
+
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+
+  <div class="topbar-title" id="pageTitle">
+    Bem-vindo à LUMI
+  </div>
+
+  <div class="top-actions">
+
+    <div class="theme-switch" role="group" aria-label="Escolher aparência">
+      <button class="theme-btn" id="lightBtn"
+        aria-pressed="false" title="Ativar tema claro">
+         Claro
+      </button>
+
+      <button class="theme-btn" id="darkBtn"
+        aria-pressed="false" title="Ativar tema escuro">
+        ☾ Escuro
+      </button>
+    </div>
+
+  </div>
+
+</header>
+
+<div class="content">
+
+<!-- INÍCIO -->
+
+<section class="page active" id="home">
+
+  <div class="welcome">
+    <div class="eyebrow">OLÁ, SEJA BEM-VINDO(A)!</div>
+    <h2>Como podemos facilitar sua vida acadêmica?</h2>
+    <p>A LUMI está aqui para ajudar você a encontrar informações
+    universitárias de maneira simples e organizada.</p>
+  </div>
+
+  <div class="card" style="background:var(--surface2)">
+    <div class="eyebrow">SUA ASSISTENTE VIRTUAL</div>
+    <h2 style="font-size:21px">Olá! Eu sou a LUMI. </h2>
+    <p>Posso ajudar com dúvidas sobre calendário, avaliações,
+    financeiro, matrícula e muito mais.</p>
+    <button class="btn" onclick="navigate('chat')">
+      Começar uma conversa →
+    </button>
+  </div>
+
+  <h3 class="section-title">O que você procura hoje?</h3>
+
+  <div class="cards">
+
+    <article class="card">
+      <div class="card-icon"></div>
+      <h3>Calendário acadêmico</h3>
+      <p>Encontre orientações sobre provas, disciplinas e prazos.</p>
+      <button class="btn-outline"
+        onclick="ask('Tenho dúvidas sobre calendário e provas')">
+        Consultar
+      </button>
+    </article>
+
+    <article class="card">
+      <div class="card-icon"></div>
+      <h3>Financeiro</h3>
+      <p>Orientações gerais sobre mensalidades e pagamentos.</p>
+      <button class="btn-outline"
+        onclick="ask('Tenho dúvidas sobre financeiro e mensalidades')">
+        Consultar
+      </button>
+    </article>
+
+    <article class="card">
+      <div class="card-icon"></div>
+      <h3>Matrícula</h3>
+      <p>Saiba como buscar informações sobre documentação e matrícula.</p>
+      <button class="btn-outline"
+        onclick="ask('Tenho dúvidas sobre matrícula e documentação')">
+        Consultar
+      </button>
+    </article>
+
+  </div>
+
+  <h3 class="section-title">Precisa de mais alguma coisa?</h3>
+
+  <div class="card">
+    <h3>Não encontrou o que procurava?</h3>
+    <p>Você pode conversar com a LUMI e explicar sua necessidade.</p>
+    <button class="btn-outline" onclick="navigate('chat')">
+      Acessar atendimento
+    </button>
+  </div>
+
+</section>
+
+<!-- CHAT -->
+
+<section class="page" id="chat">
+
+  <div class="welcome">
+    <div class="eyebrow">ATENDIMENTO INTELIGENTE</div>
+    <h2>Converse com a LUMI </h2>
+    <p>Escreva sua dúvida ou escolha um dos assuntos sugeridos.</p>
+  </div>
+
+  <div class="chat-layout">
+
+    <div class="chat-box">
+
+      <div class="chat-header">
+        <div class="logo-icon" style="width:38px;height:38px" aria-label="Símbolo da LUMI"><svg viewBox="0 0 32 32" width="25" height="25" aria-hidden="true" focusable="false"><path d="M26.5 5.5C15 5.8 7.2 9.1 6.2 17.2c-.5 4.1 2.1 7.1 5.8 7.1 8.1 0 11.9-8.2 14.5-18.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 27c4.5-6.2 9.1-10.5 16.3-15.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+        <div>
+          <strong style="font-size:13px">LUMI Assistente</strong><br>
+          <small><span class="online"></span> Protótipo demonstrativo</small>
+        </div>
+      </div>
+
+      <div class="messages" id="messages" aria-live="polite">
+        <div class="message">
+          Olá!  Sou a LUMI, sua assistente universitária.
+
+          Como posso ajudar você hoje?
+
+          Pode perguntar sobre calendário, provas, financeiro ou matrícula.
+        </div>
+      </div>
+
+      <form class="chat-input" id="chatForm">
+        <input id="chatInput" type="text"
+          placeholder="Digite sua dúvida..."
+          aria-label="Digite sua mensagem" required>
+        <button class="btn" type="submit">Enviar ↑</button>
+      </form>
+
+    </div>
+
+    <aside>
+      <h3 style="font-size:14px">Perguntas frequentes</h3>
+      <p style="font-size:12px;color:var(--muted)">
+        Selecione um assunto para começar.
+      </p>
+
+      <div class="suggestions">
+        <button class="suggestion"
+          onclick="ask('Como consultar meu calendário acadêmico?')">
+           Calendário acadêmico
+        </button>
+
+        <button class="suggestion"
+          onclick="ask('Tenho dúvidas sobre provas e avaliações')">
+           Provas e avaliações
+        </button>
+
+        <button class="suggestion"
+          onclick="ask('Como encontrar informações financeiras?')">
+           Financeiro
+        </button>
+
+        <button class="suggestion"
+          onclick="ask('Quais são as orientações sobre matrícula?')">
+           Matrícula
+        </button>
+      </div>
+
+      <div class="card" style="margin-top:18px">
+        <h3>Precisa de uma pessoa?</h3>
+        <p>Em situações delicadas ou específicas, procure os canais
+        oficiais de atendimento da universidade.</p>
+      </div>
+    </aside>
+
+  </div>
+
+</section>
+
+<!-- SERVIÇOS -->
+
+<section class="page" id="services">
+
+  <div class="welcome">
+    <div class="eyebrow">CENTRAL DE INFORMAÇÕES</div>
+    <h2>Serviços acadêmicos</h2>
+    <p>Escolha uma categoria para receber orientações.</p>
+  </div>
+
+  <div class="cards">
+
+    <article class="card">
+      <div class="card-icon"></div>
+      <h3>Calendário e disciplinas</h3>
+      <p>Orientações para localizar datas e informações acadêmicas.</p>
+      <button class="btn-outline"
+        onclick="ask('Como encontro o calendário acadêmico?')">
+        Saber mais
+      </button>
+    </article>
+
+    <article class="card">
+      <div class="card-icon"></div>
+      <h3>Mensalidades</h3>
+      <p>Informações gerais sobre pagamentos e dúvidas financeiras.</p>
+      <button class="btn-outline"
+        onclick="ask('Como posso localizar informações sobre mensalidades?')">
+        Saber mais
+      </button>
+    </article>
+
+    <article class="card">
+      <div class="card-icon"></div>
+      <h3>Documentação</h3>
+      <p>Orientações sobre documentos e procedimentos acadêmicos.</p>
+      <button class="btn-outline"
+        onclick="ask('Quais informações preciso buscar sobre documentação?')">
+        Saber mais
+      </button>
+    </article>
+
+  </div>
+
+</section>
+
+<!-- DASHBOARD -->
+
+<section class="page" id="dashboard">
+
+  <div class="welcome">
+    <div class="eyebrow">PAINEL ADMINISTRATIVO</div>
+    <h2>Visão geral da LUMI</h2>
+    <p>Indicadores da pesquisa de campo realizada com estudantes.</p>
+  </div>
+
+  <div class="stats">
+
+    <div class="card">
+      <div class="card-icon"></div>
+      <div class="stat-number">42</div>
+      <div class="stat-label">Respostas coletadas</div>
+    </div>
+
+    <div class="card">
+      <div class="card-icon"></div>
+      <div class="stat-number">57,1%</div>
+      <div class="stat-label">Interesse no chatbot via WhatsApp</div>
+    </div>
+
+    <div class="card">
+      <div class="card-icon"></div>
+      <div class="stat-number">2</div>
+      <div class="stat-label">Assuntos mais mencionados</div>
+    </div>
+
+  </div>
+
+  <h3 class="section-title">Principais dúvidas dos estudantes</h3>
+
+  <div class="card">
+
+    <div class="bar-row">
+      <div class="bar-info">
+        <span>Calendário, provas e disciplinas</span>
+        <strong>15 (35,7%)</strong>
+      </div>
+      <div class="bar-bg">
+        <div class="bar-fill" style="width:35.7%"></div>
+      </div>
+    </div>
+
+    <div class="bar-row">
+      <div class="bar-info">
+        <span>Financeiro e mensalidades</span>
+        <strong>15 (35,7%)</strong>
+      </div>
+      <div class="bar-bg">
+        <div class="bar-fill" style="width:35.7%"></div>
+      </div>
+    </div>
+
+    <div class="bar-row">
+      <div class="bar-info">
+        <span>Matrícula e documentação</span>
+        <strong>7 (16,7%)</strong>
+      </div>
+      <div class="bar-bg">
+        <div class="bar-fill" style="width:16.7%"></div>
+      </div>
+    </div>
+
+    <div class="bar-row">
+      <div class="bar-info">
+        <span>Outros</span>
+        <strong>5 (11,9%)</strong>
+      </div>
+      <div class="bar-bg">
+        <div class="bar-fill" style="width:11.9%"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <h3 class="section-title">Interesse no atendimento via WhatsApp</h3>
+
+  <div class="cards">
+    <div class="card">
+      <h3>Gostariam de utilizar</h3>
+      <div class="stat-number" style="color:var(--green)">24</div>
+      <p>57,1% dos participantes</p>
+    </div>
+
+    <div class="card">
+      <h3>Não gostariam de utilizar</h3>
+      <div class="stat-number" style="color:var(--pink)">18</div>
+      <p>42,9% dos participantes</p>
+    </div>
+
+  </div>
+
+  <p style="font-size:11px;color:var(--muted)">
+    Fonte: pesquisa de campo da equipe LUMI, 42 respostas.
+    Dados agregados. Os indicadores não representam conversas reais
+    do chatbot.
+  </p>
+
+</section>
+
+<!-- AGENTES -->
+
+<section class="page" id="agents">
+
+  <div class="welcome">
+    <div class="eyebrow">INTELIGÊNCIA ARTIFICIAL</div>
+    <h2>Agentes da LUMI</h2>
+    <p>Arquitetura proposta para organizar o atendimento universitário.</p>
+  </div>
+
+  <div class="cards">
+
+    <article class="card">
+      <div class="card-icon"></div>
+      <h3>Agente Generalista</h3>
+      <p>Recebe a dúvida, identifica a intenção e direciona ao especialista.</p>
+      <span class="agent-status">● Agente principal</span>
+    </article>
+
+    <article class="card">
+      <div class="card-icon"></div>
+      <h3>Agente Acadêmico</h3>
+      <p>Especializado em calendário, disciplinas, provas e documentação.</p>
+      <span class="agent-status">● Especialista proposto</span>
+    </article>
+
+    <article class="card">
+      <div class="card-icon"></div>
+      <h3>Agente Financeiro</h3>
+      <p>Organiza orientações sobre mensalidades e pagamentos.</p>
+      <span class="agent-status">● Especialista proposto</span>
+    </article>
+
+    <article class="card">
+      <div class="card-icon"></div>
+      <h3>Agente de Vida Acadêmica</h3>
+      <p>Ajuda com rotina, prazos, avisos e atividades universitárias.</p>
+      <span class="agent-status">● Especialista proposto</span>
+    </article>
+
+  </div>
+
+  <div class="card">
+    <h3>Como funciona o direcionamento?</h3>
+    <p>O agente generalista interpreta a solicitação e encaminha
+    para o especialista correspondente. Se não houver informação
+    confiável, o sistema deve orientar o aluno a procurar atendimento humano.</p>
+  </div>
+
+</section>
+
+<!-- BASE DE CONHECIMENTO -->
+<section class="page" id="knowledge">
+  <div class="welcome">
+    <div class="eyebrow">GESTÃO DE CONTEÚDO</div>
+    <h2>Base de conhecimento da LUMI</h2>
+    <p>Conteúdos demonstrativos organizados a partir das principais necessidades identificadas na pesquisa com os estudantes.</p>
+  </div>
+
+  <div class="card">
+    <h3>📊 Conteúdo baseado na pesquisa</h3>
+    <p>A pesquisa identificou quatro grupos principais de dúvidas. A base da LUMI foi organizada para atender essas necessidades.</p>
+    <div class="cards" style="margin-top:18px">
+      <article class="card"><div class="card-icon">📅</div><h3>Calendário, provas e disciplinas</h3><div class="stat-number">15</div><p>35,7% das respostas.</p></article>
+      <article class="card"><div class="card-icon">💳</div><h3>Financeiro e mensalidades</h3><div class="stat-number">15</div><p>35,7% das respostas.</p></article>
+      <article class="card"><div class="card-icon">🎓</div><h3>Matrícula e documentação</h3><div class="stat-number">7</div><p>16,7% das respostas.</p></article>
+      <article class="card"><div class="card-icon">💬</div><h3>Outros assuntos</h3><div class="stat-number">5</div><p>11,9% das respostas.</p></article>
+    </div>
+  </div>
+
+  <h3 class="section-title">📚 Conteúdos disponíveis para consulta</h3>
+  <div class="card"><h3>📅 1. Calendário acadêmico</h3>
+    <p><strong>Orientações contempladas:</strong></p><ul><li>Onde procurar o calendário acadêmico.</li><li>Como identificar datas de início e término do semestre.</li><li>Como acompanhar períodos de provas.</li><li>Como verificar feriados, recessos e alterações.</li></ul>
+    <p><strong>Resposta demonstrativa:</strong> Para consultar o calendário acadêmico, procure o portal do aluno ou os comunicados oficiais da instituição. Verifique se está consultando o calendário referente ao seu semestre.</p><span class="tag">Agente acadêmico</span> <span class="tag">15 respostas relacionadas</span>
+  </div>
+  <div class="card"><h3>📝 2. Provas e avaliações</h3>
+    <p><strong>Orientações contempladas:</strong></p><ul><li>Como localizar datas de avaliações.</li><li>Como consultar notas e resultados.</li><li>Como verificar orientações sobre avaliações substitutivas e recuperação.</li><li>Como procurar o professor ou a coordenação.</li></ul>
+    <p><strong>Resposta demonstrativa:</strong> Consulte o ambiente virtual de aprendizagem e os comunicados dos professores. Caso a data não esteja disponível, confirme diretamente com o responsável pela disciplina.</p><span class="tag">Agente acadêmico</span>
+  </div>
+  <div class="card"><h3>📚 3. Disciplinas e atividades</h3>
+    <p><strong>Orientações contempladas:</strong></p><ul><li>Onde consultar disciplinas matriculadas.</li><li>Como acessar materiais de estudo.</li><li>Como localizar atividades e trabalhos.</li><li>Como acompanhar avisos e informações sobre frequência.</li></ul>
+    <p><strong>Resposta demonstrativa:</strong> Acesse o ambiente acadêmico utilizado pela instituição e procure a área de disciplinas. Nela, normalmente ficam organizados materiais, atividades e comunicados de cada matéria.</p><span class="tag">Agente acadêmico</span>
+  </div>
+  <div class="card"><h3>💳 4. Financeiro e mensalidades</h3>
+    <p><strong>Orientações contempladas:</strong></p><ul><li>Onde consultar mensalidades.</li><li>Como localizar boletos e opções de pagamento.</li><li>Como verificar pagamentos realizados.</li><li>Como procurar informações sobre negociação.</li><li>Como buscar atendimento em caso de divergência.</li></ul>
+    <p><strong>Resposta demonstrativa:</strong> Para consultar valores, boletos e situação financeira, utilize o portal financeiro oficial da instituição. Em caso de cobrança desconhecida, atraso ou necessidade de negociação, procure diretamente o setor financeiro.</p><p>Por segurança, a LUMI não solicita senhas, dados bancários ou informações completas de cartões.</p><span class="tag">Agente financeiro</span> <span class="tag">15 respostas relacionadas</span>
+  </div>
+  <div class="card"><h3>🎓 5. Matrícula e rematrícula</h3>
+    <p><strong>Orientações contempladas:</strong></p><ul><li>Onde encontrar informações sobre matrícula.</li><li>Como procurar orientações de rematrícula.</li><li>Como verificar pendências acadêmicas.</li><li>Como buscar informações sobre inclusão de disciplinas.</li><li>Como entrar em contato com a secretaria acadêmica.</li></ul>
+    <p><strong>Resposta demonstrativa:</strong> Acesse o portal acadêmico e procure a área de matrícula. Confira os comunicados oficiais e verifique se existem pendências antes de iniciar o procedimento.</p><span class="tag">Agente acadêmico</span> <span class="tag">Categoria relacionada a 7 respostas</span>
+  </div>
+  <div class="card"><h3>📄 6. Documentação acadêmica</h3>
+    <p><strong>Orientações contempladas:</strong></p><ul><li>Como solicitar declarações acadêmicas.</li><li>Onde procurar informações sobre histórico escolar.</li><li>Como verificar solicitações de documentos.</li><li>Como consultar orientações sobre entrega de documentos.</li></ul>
+    <p><strong>Resposta demonstrativa:</strong> As solicitações devem seguir os procedimentos oficiais da instituição. Antes de solicitar, confira quais documentos são exigidos e se existe alguma orientação específica para o seu caso.</p><span class="tag">Agente acadêmico</span>
+  </div>
+  <div class="card"><h3>💬 7. Outros assuntos e atendimento humano</h3>
+    <p><strong>Orientações contempladas:</strong></p><ul><li>Como encontrar canais oficiais de atendimento.</li><li>Como procurar a coordenação do curso.</li><li>Como encaminhar dúvidas não identificadas.</li><li>Como solicitar atendimento individualizado.</li></ul>
+    <p><strong>Resposta demonstrativa:</strong> Se sua dúvida não estiver contemplada na base, a LUMI poderá indicar o setor responsável. Assuntos pessoais, financeiros específicos ou situações que exigem análise individual devem ser encaminhados ao atendimento humano.</p><span class="tag">Agente generalista</span> <span class="tag">5 respostas na categoria outros</span>
+  </div>
+  <div class="card"><h3>🔒 Critérios de confiabilidade</h3>
+    <p>Como esta é uma simulação acadêmica, os conteúdos são exemplos de orientação, e não regras oficiais da universidade.</p>
+    <ul><li>Não inventar datas de provas ou períodos letivos.</li><li>Não informar valores sem fonte oficial.</li><li>Não inventar prazos ou documentos obrigatórios.</li><li>Orientar a confirmação de informações institucionais.</li><li>Encaminhar situações específicas ao atendimento humano.</li><li>Priorizar respostas claras, objetivas e organizadas.</li></ul>
+  </div>
+</section>
+
+<!-- PESQUISA -->
+
+<section class="page" id="research">
+
+  <div class="welcome">
+    <div class="eyebrow">PESQUISA DE CAMPO</div>
+    <h2>O que os estudantes precisam?</h2>
+    <p>Resumo dos resultados coletados pela equipe.</p>
+  </div>
+
+  <div class="card">
+    <div class="stat-number">42</div>
+    <p>Participantes da pesquisa.</p>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>Principais descobertas</h3>
+    <p>• Calendário, provas e disciplinas: 15 respostas.</p>
+    <p>• Financeiro e mensalidades: 15 respostas.</p>
+    <p>• Matrícula e documentação: 7 respostas.</p>
+    <p>• Outros assuntos: 5 respostas.</p>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>O que os alunos valorizam?</h3>
+    <p>Rapidez no atendimento, clareza das informações,
+    respostas confiáveis e possibilidade de atendimento humano.</p>
+  </div>
+
+</section>
+
+</div>
+</main>
+</div>
+
+<script>
+
+/* NAVEGAÇÃO */
+
+const titles = {
+  home: "Bem-vindo à LUMI",
+  chat: "Atendimento inteligente",
+  services: "Serviços acadêmicos",
+  dashboard: "Painel administrativo",
+  agents: "Agentes de IA",
+  knowledge: "Base de conhecimento",
+  research: "Pesquisa dos alunos"
+};
+
+function navigate(page) {
+  document.querySelectorAll(".page").forEach(el => {
+    el.classList.remove("active");
+  });
+
+  document.querySelectorAll(".nav-btn").forEach(el => {
+    el.classList.remove("active");
+  });
+
+  document.getElementById(page).classList.add("active");
+
+  const button = document.querySelector(
+    `.nav-btn[data-page="${page}"]`
+  );
+
+  if (button) button.classList.add("active");
+
+  document.getElementById("pageTitle").textContent =
+    titles[page] || "LUMI";
+
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+document.querySelectorAll(".nav-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    navigate(button.dataset.page);
+  });
+});
+
+/* TEMA CLARO E ESCURO */
+
+const lightBtn = document.getElementById("lightBtn");
+const darkBtn = document.getElementById("darkBtn");
+
+const systemTheme = window.matchMedia(
+  "(prefers-color-scheme: dark)"
+);
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+
+  lightBtn.setAttribute(
+    "aria-pressed",
+    String(theme === "light")
+  );
+
+  darkBtn.setAttribute(
+    "aria-pressed",
+    String(theme === "dark")
+  );
+
+  document.querySelector('meta[name="theme-color"]')
+    .setAttribute(
+      "content",
+      theme === "dark" ? "#191720" : "#f8f6fb"
+    );
+
+  try {
+    localStorage.setItem("lumi-theme", theme);
+  } catch (error) {
+    console.warn("Não foi possível salvar a preferência.");
+  }
+}
+
+let savedTheme = null;
+
+try {
+  savedTheme = localStorage.getItem("lumi-theme");
+} catch (error) {
+  savedTheme = null;
+}
+
+applyTheme(
+  savedTheme || (systemTheme.matches ? "dark" : "light")
+);
+
+lightBtn.addEventListener("click", () => {
+  applyTheme("light");
+});
+
+darkBtn.addEventListener("click", () => {
+  applyTheme("dark");
+});
+
+/* CHAT DEMONSTRATIVO */
+
+const form = document.getElementById("chatForm");
+const input = document.getElementById("chatInput");
+const messages = document.getElementById("messages");
+
+function addMessage(text, type) {
+  const message = document.createElement("div");
+  message.className = "message " + type;
+  message.textContent = text;
+
+  messages.appendChild(message);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function getResponse(question) {
+  const q = question.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+  if (q.includes("calendario") || q.includes("semestre") || q.includes("inicio das aulas") || q.includes("fim das aulas") || q.includes("feriado") || q.includes("recesso")) {
+    return `📅 CALENDÁRIO ACADÊMICO\n\nPara consultar o calendário, procure no portal do aluno a opção "Calendário Acadêmico" e selecione o semestre correspondente. Confira também os comunicados oficiais para verificar possíveis alterações.\n\n⚠️ Esta é uma orientação demonstrativa. Consulte o calendário oficial para confirmar datas.`;
+  }
+  if (q.includes("prova") || q.includes("avaliacao") || q.includes("nota") || q.includes("recuperacao") || q.includes("substitutiva") || q.includes("trabalho")) {
+    return `📝 PROVAS E AVALIAÇÕES\n\n1. Acesse o ambiente virtual de aprendizagem.\n2. Consulte a disciplina correspondente.\n3. Verifique os avisos publicados pelo professor.\n4. Confira as orientações e datas das atividades.\n\nPara dúvidas sobre uma nota ou avaliação específica, procure o professor ou a coordenação. A LUMI não informa datas ou notas individuais sem fonte oficial.`;
+  }
+  if (q.includes("disciplina") || q.includes("materia") || q.includes("atividade") || q.includes("frequencia") || q.includes("falta") || q.includes("professor") || q.includes("aula")) {
+    return `📚 DISCIPLINAS E ATIVIDADES\n\n1. Entre no portal acadêmico.\n2. Acesse a área de disciplinas.\n3. Selecione a matéria desejada.\n4. Consulte materiais, atividades e comunicados.\n\nSe não encontrar alguma informação, entre em contato com o professor ou com a coordenação do curso.`;
+  }
+  if (q.includes("financeiro") || q.includes("mensalidade") || q.includes("pagamento") || q.includes("boleto") || q.includes("cobranca") || q.includes("desconto") || q.includes("negociacao") || q.includes("parcelamento") || q.includes("atraso")) {
+    return `💳 FINANCEIRO E MENSALIDADES\n\nPara consultar sua situação: acesse o portal financeiro oficial, procure a área de mensalidades ou pagamentos e verifique os boletos e informações disponíveis. Em caso de divergência, procure o setor financeiro.\n\n🔒 Não envie senhas, dados bancários ou informações completas do cartão pelo chat. A LUMI não possui acesso a valores ou dados financeiros individuais.`;
+  }
+  if (q.includes("matricula") || q.includes("rematricula") || q.includes("inscricao") || q.includes("trancamento") || q.includes("cancelamento") || q.includes("transferencia")) {
+    return `🎓 MATRÍCULA E PROCEDIMENTOS ACADÊMICOS\n\n1. Acesse o portal acadêmico.\n2. Procure a área de matrícula ou rematrícula.\n3. Confira os comunicados da instituição.\n4. Verifique se existem pendências.\n\nPara trancamento, cancelamento ou transferência, procure a secretaria acadêmica. Prazos e procedimentos devem ser confirmados nos canais oficiais.`;
+  }
+  if (q.includes("documento") || q.includes("historico") || q.includes("declaracao") || q.includes("certificado") || q.includes("diploma")) {
+    return `📄 DOCUMENTAÇÃO ACADÊMICA\n\nVocê pode buscar orientações para solicitar declaração acadêmica, histórico escolar, documentos de matrícula e certificados no portal acadêmico ou na secretaria da instituição.\n\nA documentação exigida, os prazos e eventuais taxas devem ser confirmados nos canais oficiais.`;
+  }
+  if (q.includes("atendente") || q.includes("humano") || q.includes("pessoa") || q.includes("falar com alguem") || q.includes("atendimento") || q.includes("secretaria")) {
+    return `💬 ATENDIMENTO HUMANO\n\nAlgumas situações precisam de acompanhamento individualizado, como questões financeiras específicas, problemas na matrícula, análise de documentos e solicitações pessoais. Procure o setor responsável pelos canais oficiais.\n\nA proposta da LUMI é facilitar o primeiro atendimento, sem substituir os profissionais da universidade.`;
+  }
+  if (q.includes("ajuda") || q.includes("como funciona") || q.includes("quem e voce") || q.includes("o que voce faz") || q.includes("ola") || q.includes("oi")) {
+    return `🌷 OLÁ! EU SOU A LUMI!\n\nSou uma assistente universitária demonstrativa, criada para facilitar o acesso às informações acadêmicas.\n\nPosso orientar sobre calendário, provas, disciplinas, financeiro, matrícula, documentação e atendimento humano.\n\nQual dessas informações você gostaria de consultar?`;
+  }
+  return `🌷 VAMOS ENCONTRAR UMA SOLUÇÃO!\n\nAinda não encontrei uma orientação específica para essa pergunta na minha base demonstrativa. Você pode perguntar sobre calendário acadêmico, provas, disciplinas, mensalidades, matrícula ou documentação.\n\nSe sua dúvida exigir análise individual, procure o setor responsável da universidade. Prefiro reconhecer meus limites a fornecer uma resposta incorreta.`;
+}
+
+function ask(question) {
+  navigate("chat");
+  input.value = question;
+  input.focus();
+}
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+
+  const question = input.value.trim();
+
+  if (!question) return;
+
+  addMessage(question, "user");
+  input.value = "";
+
+  const response = getResponse(question);
+
+  setTimeout(() => {
+    addMessage(response, "bot");
+  }, 450);
+});
+
+</script>
+
+</body>
+</html>
