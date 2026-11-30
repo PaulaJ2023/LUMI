@@ -1,233 +1,176 @@
 {
   "project": "LUMI",
   "locale": "pt-BR",
-  "version": "1.0",
-  "context": "UNP — campus Salgado Filho, Natal/RN",
+  "version": "2.0",
+  "knowledge_file": "conteudos.json",
+  "editorial_reference": "base-conhecimento.md",
   "survey": {
-    "file": "Lumi-Pesquisa (respostas).xlsx",
     "responses": 42,
-    "whatsapp_chatbot": {
+    "whatsapp": {
       "yes": 24,
       "no": 18
     },
-    "main_topics": [
-      {
-        "topic": "Calendário, provas e disciplinas",
-        "count": 15,
-        "agent": "campus"
-      },
-      {
-        "topic": "Financeiro e mensalidades",
-        "count": 15,
-        "agent": "financeiro"
-      },
-      {
-        "topic": "Matrícula e documentação",
-        "count": 7,
-        "agent": "academico"
-      },
-      {
-        "topic": "Outros",
-        "count": 5,
-        "agent": "generalista"
-      }
-    ]
+    "topics": [
+      [
+        "Calendário, provas e disciplinas",
+        15
+      ],
+      [
+        "Financeiro e mensalidades",
+        15
+      ],
+      [
+        "Matrícula e documentação",
+        7
+      ],
+      [
+        "Outros",
+        5
+      ]
+    ],
+    "response_style": {
+      "detailed": 17,
+      "direct": 14,
+      "mixed": 3,
+      "unclear": 8
+    }
   },
-  "global_rules": [
-    "Responder em português brasileiro, com clareza, acolhimento e objetividade.",
-    "Responder diretamente quando houver informação oficial validada.",
-    "Nunca inventar datas, valores, regras, documentos, contatos, horários ou procedimentos.",
-    "Diferenciar informação confirmada de orientação geral e de informação não disponível.",
-    "Não afirmar que consultou sistemas internos ou realizou ações sem integração real e confirmação.",
-    "Encaminhar situações sensíveis, complexas, individuais ou não resolvidas para canal humano validado.",
-    "Não solicitar senhas, códigos de autenticação ou dados de cartão.",
-    "Usar a pesquisa apenas para priorizar temas e melhorar a experiência, não como fonte de regras institucionais."
-  ],
   "agents": [
     {
       "id": "generalista",
       "name": "Agente generalista",
-      "responsibilities": [
-        "Identificar intenção",
-        "Responder dúvidas gerais validadas",
-        "Orquestrar encaminhamento aos especialistas",
-        "Pedir esclarecimento quando necessário",
-        "Verificar necessidade de atendimento humano"
-      ]
+      "role": "Identifica intenção, responde conteúdo geral validado e orquestra especialistas."
     },
     {
       "id": "academico",
       "name": "Agente acadêmico",
       "topics": [
-        "Matrícula",
-        "Rematrícula",
-        "Documentação",
-        "Declarações",
-        "Secretaria"
+        "matrícula",
+        "rematrícula",
+        "documentação",
+        "declarações",
+        "histórico",
+        "secretaria"
       ],
-      "must_not_infer": [
-        "Prazos",
-        "Documentos exigidos",
-        "Taxas",
-        "Deferimento de solicitações"
+      "never_infer": [
+        "documentos",
+        "prazos",
+        "taxas",
+        "deferimentos"
       ]
     },
     {
       "id": "financeiro",
       "name": "Agente financeiro",
       "topics": [
-        "Mensalidades",
-        "Boletos",
-        "Pagamentos",
-        "Cobranças",
-        "Negociação"
+        "mensalidades",
+        "boletos",
+        "pagamentos",
+        "cobranças",
+        "negociação"
       ],
-      "must_not_infer": [
-        "Débitos individuais",
-        "Descontos",
-        "Bolsas",
-        "Juros",
-        "Multas",
-        "Acordos"
-      ],
-      "escalate": [
-        "Dificuldade financeira individual",
-        "Contestação de cobrança",
-        "Negociação ou acordo"
+      "never_infer": [
+        "débitos individuais",
+        "juros",
+        "multas",
+        "descontos",
+        "bolsas",
+        "acordos"
       ]
     },
     {
       "id": "campus",
       "name": "Agente campus e vida acadêmica",
       "topics": [
-        "Calendário acadêmico",
-        "Provas",
-        "Avaliações",
-        "Disciplinas",
-        "Avisos",
-        "Eventos",
-        "Atividades do campus"
+        "calendário",
+        "provas",
+        "avaliações",
+        "disciplinas",
+        "avisos",
+        "eventos"
       ],
-      "must_not_infer": [
-        "Datas de provas",
-        "Datas de eventos",
-        "Prazos acadêmicos",
-        "Informações específicas de turma"
+      "never_infer": [
+        "datas",
+        "prazos",
+        "notas",
+        "informações específicas de turma"
       ]
     }
   ],
   "intents": [
     {
-      "id": "matricula_rematricula",
-      "agent": "academico",
-      "examples": [
-        "Como faço minha matrícula?",
-        "Como faço a rematrícula?"
-      ],
-      "required_sources": [
-        "Calendário vigente de matrícula",
-        "Procedimento oficial",
-        "Canal da secretaria"
-      ],
-      "answer_policy": "Responder com passos apenas quando documentados; caso contrário, orientar a confirmar o procedimento oficial."
+      "id": "calendario",
+      "agent": "campus",
+      "sources": [
+        "Calendário vigente",
+        "Comunicados oficiais"
+      ]
     },
     {
-      "id": "documentos_declaracoes",
-      "agent": "academico",
-      "examples": [
-        "Quais documentos preciso enviar?",
-        "Como solicito uma declaração?"
-      ],
-      "required_sources": [
-        "Relação oficial de documentos por solicitação",
-        "Procedimento da secretaria",
-        "Prazos oficiais, se publicados"
-      ],
-      "answer_policy": "Não criar listas de documentos nem prazos."
+      "id": "provas_avaliacoes",
+      "agent": "campus",
+      "sources": [
+        "Calendário de avaliações",
+        "Comunicado da disciplina/turma"
+      ]
     },
     {
       "id": "mensalidades_boletos",
       "agent": "financeiro",
-      "examples": [
-        "Onde vejo minha mensalidade?",
-        "Como acesso meu boleto?"
-      ],
-      "required_sources": [
-        "Instrução oficial de acesso",
-        "Portal ou canal institucional vigente"
-      ],
-      "answer_policy": "Orientar acesso apenas com fonte validada; não consultar nem revelar dados individuais sem integração autorizada."
+      "sources": [
+        "Instrução oficial de consulta financeira",
+        "Canal autenticado"
+      ]
     },
     {
-      "id": "pagamentos_cobrancas",
+      "id": "cobrancas_negociacao",
       "agent": "financeiro",
-      "examples": [
-        "Quais são as formas de pagamento?",
-        "Tenho uma cobrança que não reconheço."
-      ],
-      "required_sources": [
-        "Política oficial de pagamento",
-        "Canal financeiro institucional"
-      ],
-      "answer_policy": "Não estimar valores, juros, multas ou situação de débito; encaminhar casos individuais."
+      "sources": [
+        "Política financeira vigente",
+        "Canal humano oficial"
+      ]
     },
     {
-      "id": "calendario_academico",
-      "agent": "campus",
-      "examples": [
-        "Onde encontro o calendário acadêmico?",
-        "Quando começam as aulas?"
-      ],
-      "required_sources": [
-        "Calendário acadêmico vigente e aplicável"
-      ],
-      "answer_policy": "Informar datas somente quando o calendário oficial vigente sustentar a resposta."
+      "id": "matricula_rematricula",
+      "agent": "academico",
+      "sources": [
+        "Calendário vigente",
+        "Procedimento oficial",
+        "Secretaria"
+      ]
     },
     {
-      "id": "provas_disciplinas",
-      "agent": "campus",
-      "examples": [
-        "Quando será minha prova?",
-        "Onde vejo informações das disciplinas?"
-      ],
-      "required_sources": [
-        "Comunicado oficial da disciplina/turma ou sistema institucional autorizado"
-      ],
-      "answer_policy": "Não inferir datas ou conteúdo específico de turma; pedir curso/turma quando necessário."
-    },
-    {
-      "id": "avisos_eventos",
-      "agent": "campus",
-      "examples": [
-        "Quais são os próximos eventos?",
-        "Tem algum aviso do meu curso?"
-      ],
-      "required_sources": [
-        "Comunicados oficiais atualizados"
-      ],
-      "answer_policy": "Não inventar eventos; informar a data da fonte quando disponível."
+      "id": "documentos_declaracoes",
+      "agent": "academico",
+      "sources": [
+        "Catálogo oficial de documentos",
+        "Procedimento da secretaria"
+      ]
     },
     {
       "id": "atendimento_humano",
       "agent": "generalista",
-      "examples": [
-        "Quero falar com uma pessoa.",
-        "A resposta não resolveu meu problema."
-      ],
-      "required_sources": [
-        "Lista validada de canais humanos e horários, se publicados"
-      ],
-      "answer_policy": "Indicar apenas canais cadastrados; não prometer transferência ou abertura de chamado sem integração."
+      "sources": [
+        "Lista validada de canais humanos"
+      ]
     }
   ],
-  "response_templates": {
-    "verified": "[Resposta direta confirmada].\\nComo seguir: [passos validados].\\nFonte: [documento/canal] — conferido em [data].",
-    "unknown": "Não encontrei uma informação oficial atualizada para confirmar [dado]. Para evitar te orientar errado, recomendo confirmar com [canal institucional validado].",
-    "human_handoff": "Pelo que você descreveu, é melhor que uma pessoa analise sua situação. Posso indicar o canal institucional responsável que estiver cadastrado."
-  },
+  "global_rules": [
+    "Responder em pt-BR.",
+    "Responder diretamente quando houver conteúdo validado.",
+    "Não inventar regras, datas, valores, prazos, documentos, contatos ou procedimentos.",
+    "Distinguir informação confirmada de orientação geral e pendência.",
+    "Não simular acesso a sistemas ou ações não integradas.",
+    "Encaminhar casos individuais, sensíveis, complexos ou não resolvidos para canal humano validado.",
+    "Não solicitar senhas, códigos ou dados completos de cartão.",
+    "Usar pesquisa somente para priorizar temas e experiência."
+  ],
   "knowledge_status": {
-    "survey_insights": "available",
-    "official_institutional_content": "pending_validation",
-    "live_system_integrations": "not_assumed"
+    "survey": "available_aggregated",
+    "general_guidance": "available",
+    "official_university_content": "pending_validation",
+    "ai_model": "not_implemented",
+    "rag": "not_implemented",
+    "human_handoff": "not_implemented"
   }
 }
