@@ -2,42 +2,94 @@
 
 **Sua universidade, mais perto.**
 
-A LUMI é um projeto de extensão universitária que propõe uma assistente virtual para apoiar estudantes na busca por informações acadêmicas, financeiras e relacionadas à vida universitária.
+A LUMI é um projeto de extensão universitária que propõe uma assistente virtual para apoiar estudantes da UNP – Salgado Filho na busca por orientações acadêmicas, financeiras e relacionadas à vida universitária.
 
-> Projeto em desenvolvimento. O protótipo inicial da interface ainda não está conectado a um modelo de IA, a serviços externos ou a uma base institucional oficial.
+> **Status:** protótipo acadêmico de interface. O site possui navegação e interações locais demonstrativas, mas ainda não está conectado a um modelo de IA, sistemas institucionais, WhatsApp, banco de dados ou canais reais de atendimento.
 
-## Objetivos
+## O que existe no protótipo
 
-- Facilitar o acesso dos estudantes a informações universitárias.
-- Organizar dúvidas por áreas de atendimento.
-- Projetar uma arquitetura com um agente generalista e agentes especialistas.
-- Oferecer respostas claras, contextualizadas e fundamentadas em fontes verificadas.
-- Identificar quando é necessário encaminhar o estudante para atendimento humano.
+### Área do Aluno
+- Chat demonstrativo com identificação do assunto e roteamento para uma área especialista.
+- Atalhos para calendário e provas, financeiro, matrícula e atendimento humano.
+- Histórico de conversas salvo apenas no navegador local.
+- Página de ajuda com limites e situações que exigem atendimento humano.
+- Avaliação demonstrativa da experiência.
 
-## Agentes previstos
+### Painel Administrativo
+- Visão geral com resultados agregados da pesquisa.
+- Área de agentes e descrição das responsabilidades.
+- Área de testes com perguntas de exemplo e conferência do roteamento.
+- Lista local das conversas realizadas no navegador.
+- Estrutura da base de conhecimento e status de validação das fontes.
+- Resumo qualitativo da pesquisa de campo.
 
-1. **Agente generalista LUMI:** identifica a intenção do estudante e encaminha a solicitação.
+**Atenção:** a alternância para o Painel Administrativo é apenas uma demonstração visual. Não é autenticação nem controle de acesso seguro. Antes de uso real, implementar login, autorização no servidor e proteção dos dados.
+
+## Pesquisa de campo
+
+A planilha recebida contém **42 respostas**. Na pergunta sobre o assunto que costuma gerar mais dúvidas, os resultados foram:
+
+| Assunto | Respostas |
+|---|---:|
+| Calendário, provas e disciplinas | 15 |
+| Financeiro e mensalidades | 15 |
+| Matrícula e documentação | 7 |
+| Outros | 5 |
+
+Sobre o interesse em usar chatbot pelo WhatsApp:
+- **Sim:** 24 respostas (57,1%).
+- **Não:** 18 respostas (42,9%).
+
+Os resultados sugerem priorizar calendário/avaliações e financeiro, sem deixar de oferecer atendimento humano e uma experiência pelo site. As respostas abertas também apontam para rapidez, clareza, consistência, informações verdadeiras e explicações adaptáveis.
+
+**Privacidade:** o repositório contém apenas resultados agregados. Não publicar a planilha original, nomes, contatos ou respostas individuais de estudantes.
+
+## Arquitetura de agentes planejada
+
+1. **Agente generalista LUMI:** identifica a intenção, mantém o contexto e direciona a pergunta.
 2. **Agente acadêmico:** matrícula, documentos, disciplinas e secretaria.
 3. **Agente financeiro:** mensalidades, pagamentos e orientações financeiras.
-4. **Agente de vida acadêmica:** calendário, avaliações, cursos e rotina universitária.
+4. **Agente de vida acadêmica:** calendário, avaliações, cursos, eventos e rotina universitária.
 
-As responsabilidades serão refinadas a partir da pesquisa de campo e das exigências do projeto.
+O roteamento exibido no protótipo é baseado em palavras-chave e serve apenas para demonstrar a experiência. Não representa agentes de IA autônomos em execução.
+
+## Base de conhecimento
+
+A base deverá ser composta por conteúdos institucionais verificáveis e revisados pela equipe. Cada item deverá registrar:
+- categoria e pergunta respondida;
+- resposta aprovada;
+- fonte institucional e endereço;
+- data da última verificação;
+- responsável pela revisão;
+- prazo de revisão ou validade, quando aplicável.
+
+Categorias iniciais: acadêmica, financeira, vida acadêmica e atendimento humano. Não inventar prazos, valores, documentos, regras ou canais oficiais. A pesquisa de campo informa as necessidades dos alunos, mas não é fonte para regras institucionais.
 
 ## Executar localmente
 
-Abra `index.html` no navegador ou execute:
+1. Baixe ou clone este repositório.
+2. Abra a pasta do projeto.
+3. Abra `index.html` no navegador; ou execute:
 
 ```bash
 python -m http.server 8000
 ```
 
-Acesse http://localhost:8000.
+4. Acesse `http://localhost:8000`.
 
-## Pesquisa de campo
+O protótipo utiliza HTML, CSS e JavaScript puro. O histórico demonstrativo é guardado em `localStorage` do navegador.
 
-A pesquisa com estudantes será utilizada para compreender dificuldades, dúvidas recorrentes e necessidades de atendimento. Os resultados deverão ser exportados e analisados antes de orientar decisões de produto.
+## Próximas etapas
 
-**Privacidade:** não incluir respostas identificáveis ou dados pessoais no repositório público. Documentar apenas resultados agregados e anonimizados.
+- [ ] Validar a base de conhecimento com fontes oficiais da instituição.
+- [ ] Implementar backend e integração real com modelo de IA.
+- [ ] Implementar autenticação e autorização do Painel Administrativo.
+- [ ] Implementar agentes especialistas e regras de encaminhamento.
+- [ ] Criar integração segura para histórico, métricas e avaliação de respostas.
+- [ ] Definir e validar o fluxo de atendimento humano e seus canais oficiais.
+- [ ] Desenvolver testes com perguntas reais, critérios de qualidade e registro de resultados.
+- [ ] Avaliar viabilidade e consentimento para integração com WhatsApp.
+- [ ] Documentar arquitetura, requisitos, limitações e instruções de execução.
 
 ## Princípios de UX
 
@@ -49,23 +101,12 @@ A interface busca aplicar as 10 heurísticas de usabilidade de Jakob Nielsen: vi
 - Interface minimalista, acolhedora e responsiva.
 - Linguagem em português brasileiro (pt-BR).
 
-## Próximas etapas
-
-- [ ] Analisar as respostas da pesquisa de campo.
-- [ ] Definir requisitos funcionais e não funcionais.
-- [ ] Consolidar a arquitetura dos agentes.
-- [ ] Construir a base de conhecimento com fontes institucionais verificadas.
-- [ ] Integrar um provedor de IA com configuração segura por variável de ambiente.
-- [ ] Implementar histórico e avaliação das respostas.
-- [ ] Implementar painel administrativo e indicadores.
-- [ ] Criar testes e documentar resultados.
-- [ ] Documentar arquitetura, decisões e instruções de execução.
-
 ## Segurança e responsabilidade
 
 - Nunca armazenar chaves de API no código ou no GitHub.
 - Não apresentar informações institucionais não verificadas como fatos.
-- Proteger os dados dos estudantes e restringir o acesso administrativo.
+- Não colocar dados pessoais ou respostas individuais da pesquisa em repositórios públicos.
+- Proteger dados dos estudantes e restringir o acesso administrativo no backend.
 - Encaminhar casos sem informação suficiente para atendimento humano.
 
 ## Licença
