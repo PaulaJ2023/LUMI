@@ -97,16 +97,18 @@ A interface busca aplicar as 10 heurísticas de usabilidade de Jakob Nielsen: vi
 
 ## Identidade visual e temas
 
+- Símbolo da marca: folha botânica em traço fino, representando acolhimento, crescimento e cuidado.
+- Interface sem emojis: a identidade usa formas, ícones tipográficos discretos, espaços e cores suaves.
 - Dois temas selecionáveis: **claro** e **escuro**.
 - A escolha do tema fica salva no navegador para as próximas visitas.
 - Na primeira visita, o protótipo considera a preferência de aparência do dispositivo, quando disponível.
 - Lavanda, menta, rosa suave e creme no tema claro; tons escuros com contraste confortável no tema escuro.
-- Interface minimalista, acolhedora e responsiva.
+- Interface minimalista, acolhedora e responsiva, com detalhes gráficos delicados e sem emojis.
 - Linguagem em português brasileiro (pt-BR).
 
 ### Acessibilidade e heurísticas de Nielsen
 
-A alternância de tema é feita por botões com nomes explícitos e estado acessível (`aria-pressed`), sem depender apenas de cor ou ícone. O foco do teclado permanece visível, os controles são nativos e utilizáveis por teclado, e a preferência é persistida para dar previsibilidade. O tema escuro mantém hierarquia visual, legibilidade e estados de navegação reconhecíveis. A interface também respeita a preferência do sistema por movimento reduzido.
+A alternância de tema é feita por botões com nomes explícitos e estado acessível (`aria-pressed`), sem depender apenas de cor ou ícone. A marca usa um símbolo de folha vetorial, aplicado de forma consistente na navegação e no atendimento. A avaliação demonstrativa usa botões na própria página, sem abrir caixas de diálogo do navegador. O foco do teclado permanece visível, os controles são nativos e utilizáveis por teclado, e a preferência é persistida para dar previsibilidade. O tema escuro mantém hierarquia visual, legibilidade e estados de navegação reconhecíveis. A interface também respeita a preferência do sistema por movimento reduzido.
 
 Essas decisões apoiam principalmente visibilidade do estado do sistema, consistência e padrões, reconhecimento em vez de memorização, flexibilidade e eficiência, prevenção de erros e design minimalista.
 
