@@ -64,7 +64,7 @@ body{background:#eeebe9}
   <div class="side-bottom"><div class="prototype-note"><b>💜 LUMI em construção</b><br>Este ambiente é um protótipo acadêmico. Dados de demonstração estão identificados e não representam indicadores operacionais reais.</div></div>
 </aside>
 <main class="main">
-<header class="topbar"><span class="crumb" id="crumb">Área do aluno / Atendimento</span><div class="top-actions"><span class="status"><i class="dot"></i> Protótipo interativo</span><div class="mode-switch"><button class="active" data-mode="student">Área do aluno</button><button data-mode="admin">Painel admin</button></div></div></header>
+<header class="topbar"><span class="crumb" id="crumb">Área do aluno / Atendimento</span><div class="top-actions"><span class="status"><i class="dot"></i> Protótipo interativo</span><div class="theme-switch" role="group" aria-label="Escolher tema de aparência"><button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="true" title="Usar tema claro">☀ Claro</button><button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false" title="Usar tema escuro">☾ Escuro</button></div><div class="mode-switch"><button class="active" data-mode="student">Área do aluno</button><button data-mode="admin">Painel admin</button></div></div></header>
 <div class="content">
 <section id="view-student" class="view">
   <div class="welcome"><div><div class="eyebrow">Sua universidade, mais perto</div><h1>Oi! Como posso te ajudar?</h1><p>Sou a LUMI. Escolha um assunto ou escreva sua dúvida. Vou orientar você com clareza e indicar quando for necessário procurar atendimento humano.</p></div><span class="tag">✦ Atendimento demonstrativo</span></div>
@@ -121,6 +121,23 @@ body{background:#eeebe9}
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let mode='student',currentView='student';
+const themeKey='lumi_theme_preference';
+function applyTheme(theme,save=true){
+  const chosen=theme==='dark'?'dark':'light';
+  document.body.dataset.theme=chosen;
+  $('[data-theme-choice]').forEach(btn=>{
+    const active=btn.dataset.themeChoice===chosen;
+    btn.setAttribute('aria-pressed',String(active));
+  });
+  if(save){try{localStorage.setItem(themeKey,chosen)}catch(e){}}
+}
+function initTheme(){
+  let saved=null;try{saved=localStorage.getItem(themeKey)}catch(e){}
+  const initial=saved==='light'||saved==='dark'?saved:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  applyTheme(initial,false);
+}
+$('[data-theme-choice]').forEach(btn=>btn.addEventListener('click',()=>applyTheme(btn.dataset.themeChoice)));
+initTheme();
 const storeKey='lumi_demo_conversations_v1';
 function records(){try{return JSON.parse(localStorage.getItem(storeKey)||'[]')}catch(e){return[]}}
 function saveRecord(question,answer,agent){const a=records();a.unshift({question,answer,agent,time:new Date().toLocaleString('pt-BR')});localStorage.setItem(storeKey,JSON.stringify(a.slice(0,100)))}
