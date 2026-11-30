@@ -1,0 +1,294 @@
+{
+  "project": "LUMI",
+  "locale": "pt-BR",
+  "version": "2.0",
+  "governance": {
+    "survey_responses": 42,
+    "survey_file": "Lumi-Pesquisa (respostas).xlsx",
+    "official_content_status": "pending_validation",
+    "reviewed": "2026-11-30",
+    "note": "A pesquisa orienta prioridades; não comprova políticas institucionais."
+  },
+  "items": [
+    {
+      "id": "calendario",
+      "category": "campus",
+      "agent": "campus",
+      "title": "Calendário acadêmico",
+      "example_question": "Como encontro o calendário acadêmico?",
+      "keywords": [
+        "calendário",
+        "cronograma",
+        "feriado",
+        "recesso",
+        "datas acadêmicas"
+      ],
+      "student_guidance": "Para conferir datas acadêmicas, procure o calendário oficial vigente e confirme se ele se aplica ao seu curso, campus e período. Observe a data de publicação e comunicados de alteração. A LUMI ainda não possui integração com um calendário institucional atualizado e não deve informar datas por suposição.",
+      "status_label": "Fonte oficial pendente",
+      "required_sources": [
+        "Calendário acadêmico vigente",
+        "Comunicados oficiais de alteração"
+      ]
+    },
+    {
+      "id": "provas",
+      "category": "campus",
+      "agent": "campus",
+      "title": "Provas e avaliações",
+      "example_question": "Onde vejo as datas das minhas provas?",
+      "keywords": [
+        "prova",
+        "provas",
+        "avaliação",
+        "avaliações",
+        "nota",
+        "notas"
+      ],
+      "student_guidance": "As datas e orientações de avaliação podem depender da disciplina, turma e comunicado do professor. Confira os avisos oficiais da disciplina e confirme com o professor ou coordenação quando houver divergência. Este protótipo não consulta notas nem cronogramas individuais.",
+      "status_label": "Fonte oficial pendente",
+      "required_sources": [
+        "Calendário de avaliações",
+        "Comunicado oficial da disciplina/turma"
+      ]
+    },
+    {
+      "id": "disciplinas",
+      "category": "campus",
+      "agent": "campus",
+      "title": "Disciplinas e atividades",
+      "example_question": "Onde encontro informações das disciplinas?",
+      "keywords": [
+        "disciplina",
+        "disciplinas",
+        "atividade",
+        "atividades",
+        "trabalho",
+        "frequência",
+        "materiais",
+        "aulas"
+      ],
+      "student_guidance": "Para localizar informações específicas, identifique a disciplina e procure materiais, atividades e avisos publicados pelo responsável. Frequência, notas e registros individuais exigem consulta autorizada. A LUMI não acessa registros acadêmicos pessoais.",
+      "status_label": "Fonte oficial pendente",
+      "required_sources": [
+        "Orientação oficial de acesso ao ambiente acadêmico",
+        "Comunicados das disciplinas"
+      ]
+    },
+    {
+      "id": "avisos",
+      "category": "campus",
+      "agent": "campus",
+      "title": "Avisos, eventos e vida no campus",
+      "example_question": "Onde acompanho avisos e eventos?",
+      "keywords": [
+        "aviso",
+        "avisos",
+        "evento",
+        "eventos",
+        "campus",
+        "comunicado",
+        "estágio",
+        "projeto de extensão"
+      ],
+      "student_guidance": "Para acompanhar avisos, confira os comunicados oficiais do campus, curso e disciplinas. Verifique a data de publicação e se a informação continua válida. A LUMI não possui integração com mural, agenda ou notificações institucionais nesta versão.",
+      "status_label": "Fonte oficial pendente",
+      "required_sources": [
+        "Comunicados oficiais",
+        "Agenda institucional vigente"
+      ]
+    },
+    {
+      "id": "mensalidades",
+      "category": "financeiro",
+      "agent": "financeiro",
+      "title": "Mensalidades e vencimentos",
+      "example_question": "Onde procuro informações sobre mensalidades?",
+      "keywords": [
+        "mensalidade",
+        "mensalidades",
+        "vencimento",
+        "valor",
+        "financeiro",
+        "cobrança"
+      ],
+      "student_guidance": "Para consultar valores, vencimentos ou situação de mensalidade, utilize o canal financeiro institucional autenticado. Os valores podem variar por contrato e situação individual. A LUMI não consulta débitos nem confirma vencimentos neste protótipo; não compartilhe senhas ou dados bancários.",
+      "status_label": "Fonte oficial pendente",
+      "required_sources": [
+        "Instrução institucional de consulta financeira",
+        "Canal financeiro oficial"
+      ]
+    },
+    {
+      "id": "boletos",
+      "category": "financeiro",
+      "agent": "financeiro",
+      "title": "Boletos e pagamentos",
+      "example_question": "Como encontro meu boleto?",
+      "keywords": [
+        "boleto",
+        "boletos",
+        "pagamento",
+        "pagar",
+        "pix",
+        "qr code",
+        "comprovante"
+      ],
+      "student_guidance": "A emissão de boletos e a confirmação de pagamentos devem ocorrer somente no canal financeiro oficial e autenticado. Confira os dados do beneficiário antes de pagar. A LUMI não emite boletos, QR Codes nem confirma compensação de pagamentos.",
+      "status_label": "Fonte oficial pendente",
+      "required_sources": [
+        "Instruções oficiais de emissão e pagamento"
+      ]
+    },
+    {
+      "id": "negociacao",
+      "category": "financeiro",
+      "agent": "financeiro",
+      "title": "Cobranças, negociação e dificuldades financeiras",
+      "example_question": "Tenho uma cobrança que não reconheço. O que faço?",
+      "keywords": [
+        "negociação",
+        "acordo",
+        "juros",
+        "multa",
+        "desconto",
+        "bolsa",
+        "cobrança indevida",
+        "dificuldade financeira"
+      ],
+      "student_guidance": "Cobranças não reconhecidas, negociações, bolsas, descontos e dificuldades individuais exigem análise pelo setor responsável. Procure atendimento financeiro humano por um canal oficial. Não envie dados bancários ou credenciais. Este protótipo não abre protocolos nem realiza acordos.",
+      "status_label": "Atendimento humano recomendado",
+      "required_sources": [
+        "Política financeira vigente",
+        "Canal humano oficial"
+      ]
+    },
+    {
+      "id": "matricula",
+      "category": "academico",
+      "agent": "academico",
+      "title": "Matrícula e rematrícula",
+      "example_question": "Como faço minha matrícula ou rematrícula?",
+      "keywords": [
+        "matrícula",
+        "rematrícula",
+        "trancamento",
+        "cancelamento",
+        "transferência"
+      ],
+      "student_guidance": "O procedimento depende do tipo de solicitação e do período acadêmico. Confira o comunicado e o calendário institucional vigentes e procure a secretaria ou canal acadêmico oficial para confirmar etapas, requisitos e prazos. A LUMI não confirma matrícula, trancamento ou cancelamento.",
+      "status_label": "Fonte oficial pendente",
+      "required_sources": [
+        "Calendário vigente",
+        "Procedimento oficial",
+        "Canal da secretaria"
+      ]
+    },
+    {
+      "id": "documentos",
+      "category": "academico",
+      "agent": "academico",
+      "title": "Documentação, declarações e histórico",
+      "example_question": "Como solicito uma declaração ou histórico?",
+      "keywords": [
+        "documento",
+        "documentos",
+        "documentação",
+        "declaração",
+        "histórico",
+        "certificado",
+        "secretaria"
+      ],
+      "student_guidance": "O documento necessário e o modo de solicitação variam conforme a finalidade. Informe à secretaria qual documento precisa e para que será utilizado; confirme prazo, formato e eventual taxa diretamente na orientação institucional vigente. A LUMI não deve criar listas de documentos ou prazos sem fonte oficial.",
+      "status_label": "Fonte oficial pendente",
+      "required_sources": [
+        "Catálogo oficial de documentos",
+        "Procedimento vigente da secretaria"
+      ]
+    },
+    {
+      "id": "humano",
+      "category": "geral",
+      "agent": "generalista",
+      "title": "Atendimento humano e dúvidas não resolvidas",
+      "example_question": "Quero falar com uma pessoa.",
+      "keywords": [
+        "pessoa",
+        "humano",
+        "atendente",
+        "atendimento",
+        "não resolveu",
+        "falar com alguém",
+        "reclamação"
+      ],
+      "student_guidance": "Você pode preferir atendimento humano, especialmente em situações individuais, financeiras, delicadas, urgentes ou quando a orientação automática não resolver. A LUMI deve indicar somente canais institucionais cadastrados. Neste protótipo, não existe transferência automática nem abertura real de chamado.",
+      "status_label": "Canal oficial a cadastrar",
+      "required_sources": [
+        "Lista validada de canais de atendimento humano"
+      ]
+    },
+    {
+      "id": "usabilidade",
+      "category": "geral",
+      "agent": "generalista",
+      "title": "Acessibilidade e facilidade de uso",
+      "example_question": "Como a LUMI pode facilitar minha busca por informações?",
+      "keywords": [
+        "acessibilidade",
+        "dificuldade de encontrar",
+        "onde procurar",
+        "facilidade",
+        "acesso",
+        "interface"
+      ],
+      "student_guidance": "A LUMI deve organizar assuntos em categorias claras, permitir perguntas em linguagem natural e oferecer instruções passo a passo. Quando a pessoa não encontrar o que procura, deve poder reformular a pergunta ou solicitar atendimento humano. Essas prioridades vêm das respostas abertas da pesquisa.",
+      "status_label": "Insight da pesquisa",
+      "required_sources": [
+        "Pesquisa de campo agregada da equipe LUMI"
+      ]
+    }
+  ],
+  "survey": {
+    "topics": [
+      {
+        "name": "Calendário, provas e disciplinas",
+        "count": 15,
+        "percent": 35.7
+      },
+      {
+        "name": "Financeiro e mensalidades",
+        "count": 15,
+        "percent": 35.7
+      },
+      {
+        "name": "Matrícula e documentação",
+        "count": 7,
+        "percent": 16.7
+      },
+      {
+        "name": "Outros",
+        "count": 5,
+        "percent": 11.9
+      }
+    ],
+    "whatsapp": {
+      "yes": 24,
+      "no": 18
+    },
+    "response_style": {
+      "detailed": 17,
+      "direct": 14,
+      "mixed": 3,
+      "unclear": 8
+    }
+  },
+  "global_rules": [
+    "Responder em pt-BR, com clareza e acolhimento.",
+    "Responder diretamente quando houver conteúdo validado.",
+    "Não inventar regras, datas, valores, prazos, documentos, contatos ou procedimentos.",
+    "Distinguir informação confirmada de orientação geral e pendência.",
+    "Não simular acesso a sistemas ou ações não integradas.",
+    "Encaminhar casos individuais, sensíveis, complexos ou não resolvidos para canal humano validado.",
+    "Não solicitar senhas, códigos de autenticação ou dados completos de cartão.",
+    "Usar a pesquisa apenas para priorizar temas e experiência, nunca para comprovar regras institucionais."
+  ]
+}
