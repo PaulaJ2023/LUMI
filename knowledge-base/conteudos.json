@@ -1,293 +1,183 @@
 {
   "project": "LUMI",
   "locale": "pt-BR",
-  "version": "2.0",
+  "version": "3.0",
   "governance": {
     "survey_responses": 42,
     "survey_file": "Lumi-Pesquisa (respostas).xlsx",
-    "official_content_status": "pending_validation",
-    "reviewed": "2026-11-30",
-    "note": "A pesquisa orienta prioridades; não comprova políticas institucionais."
+    "official_content_status": "simulated_for_demo",
+    "reviewed": "2026-12-01",
+    "note": "A pesquisa orienta prioridades; respostas simuladas demonstram o comportamento dos agentes."
   },
   "items": [
     {
-      "id": "calendario",
+      "id": "cal-provas",
       "category": "campus",
       "agent": "campus",
-      "title": "Calendário acadêmico",
-      "example_question": "Como encontro o calendário acadêmico?",
-      "keywords": [
-        "calendário",
-        "cronograma",
-        "feriado",
-        "recesso",
-        "datas acadêmicas"
-      ],
-      "student_guidance": "Para conferir datas acadêmicas, procure o calendário oficial vigente e confirme se ele se aplica ao seu curso, campus e período. Observe a data de publicação e comunicados de alteração. A LUMI ainda não possui integração com um calendário institucional atualizado e não deve informar datas por suposição.",
-      "status_label": "Fonte oficial pendente",
-      "required_sources": [
-        "Calendário acadêmico vigente",
-        "Comunicados oficiais de alteração"
-      ]
+      "title": "Calendário acadêmico e datas de provas",
+      "student_guidance": "Consulta de períodos de avaliações (A1, A2 e A3), feriados acadêmicos, início e término do semestre letivo.",
+      "status_label": "Especialista Campus · Resposta simulada",
+      "example_question": "Quando acontecem as provas da A1 e A2?",
+      "keywords": ["calendario", "prova", "provas", "avaliacao", "avaliacoes", "a1", "a2", "a3", "data", "datas", "semestre", "feriado", "cronograma"],
+      "required_sources": ["Calendário acadêmico vigente", "Comunicados oficiais de alteração"]
     },
     {
-      "id": "provas",
+      "id": "segunda-chamada",
       "category": "campus",
       "agent": "campus",
-      "title": "Provas e avaliações",
-      "example_question": "Onde vejo as datas das minhas provas?",
-      "keywords": [
-        "prova",
-        "provas",
-        "avaliação",
-        "avaliações",
-        "nota",
-        "notas"
-      ],
-      "student_guidance": "As datas e orientações de avaliação podem depender da disciplina, turma e comunicado do professor. Confira os avisos oficiais da disciplina e confirme com o professor ou coordenação quando houver divergência. Este protótipo não consulta notas nem cronogramas individuais.",
-      "status_label": "Fonte oficial pendente",
-      "required_sources": [
-        "Calendário de avaliações",
-        "Comunicado oficial da disciplina/turma"
-      ]
+      "title": "Segunda chamada e revisão de notas",
+      "student_guidance": "Procedimento simulado para solicitação de prova substitutiva (segunda chamada) por motivo justificado e prazo para revisão de nota.",
+      "status_label": "Especialista Campus · Resposta simulada",
+      "example_question": "Perdi a prova por atestado médico, como peço segunda chamada?",
+      "keywords": ["segunda chamada", "perdi", "faltei", "atestado", "nota", "notas", "revisao", "frequencia", "falta", "faltas", "reprovado", "media"],
+      "required_sources": ["Calendário de avaliações", "Regulamento acadêmico vigente"]
     },
     {
-      "id": "disciplinas",
-      "category": "campus",
-      "agent": "campus",
-      "title": "Disciplinas e atividades",
-      "example_question": "Onde encontro informações das disciplinas?",
-      "keywords": [
-        "disciplina",
-        "disciplinas",
-        "atividade",
-        "atividades",
-        "trabalho",
-        "frequência",
-        "materiais",
-        "aulas"
-      ],
-      "student_guidance": "Para localizar informações específicas, identifique a disciplina e procure materiais, atividades e avisos publicados pelo responsável. Frequência, notas e registros individuais exigem consulta autorizada. A LUMI não acessa registros acadêmicos pessoais.",
-      "status_label": "Fonte oficial pendente",
-      "required_sources": [
-        "Orientação oficial de acesso ao ambiente acadêmico",
-        "Comunicados das disciplinas"
-      ]
-    },
-    {
-      "id": "avisos",
-      "category": "campus",
-      "agent": "campus",
-      "title": "Avisos, eventos e vida no campus",
-      "example_question": "Onde acompanho avisos e eventos?",
-      "keywords": [
-        "aviso",
-        "avisos",
-        "evento",
-        "eventos",
-        "campus",
-        "comunicado",
-        "estágio",
-        "projeto de extensão"
-      ],
-      "student_guidance": "Para acompanhar avisos, confira os comunicados oficiais do campus, curso e disciplinas. Verifique a data de publicação e se a informação continua válida. A LUMI não possui integração com mural, agenda ou notificações institucionais nesta versão.",
-      "status_label": "Fonte oficial pendente",
-      "required_sources": [
-        "Comunicados oficiais",
-        "Agenda institucional vigente"
-      ]
-    },
-    {
-      "id": "mensalidades",
+      "id": "fin-boletos",
       "category": "financeiro",
       "agent": "financeiro",
-      "title": "Mensalidades e vencimentos",
-      "example_question": "Onde procuro informações sobre mensalidades?",
-      "keywords": [
-        "mensalidade",
-        "mensalidades",
-        "vencimento",
-        "valor",
-        "financeiro",
-        "cobrança"
-      ],
-      "student_guidance": "Para consultar valores, vencimentos ou situação de mensalidade, utilize o canal financeiro institucional autenticado. Os valores podem variar por contrato e situação individual. A LUMI não consulta débitos nem confirma vencimentos neste protótipo; não compartilhe senhas ou dados bancários.",
-      "status_label": "Fonte oficial pendente",
-      "required_sources": [
-        "Instrução institucional de consulta financeira",
-        "Canal financeiro oficial"
-      ]
+      "title": "Mensalidades e segunda via de boletos",
+      "student_guidance": "Emissão de segunda via de boleto, pagamento via PIX, datas de vencimento e manutenção do desconto de pontualidade.",
+      "status_label": "Especialista Financeiro · Resposta simulada",
+      "example_question": "Onde emito a segunda via do meu boleto?",
+      "keywords": ["boleto", "boletos", "mensalidade", "mensalidades", "pagar", "pagamento", "vencimento", "venceu", "segunda via", "2 via", "pix", "fatura", "cobranca"],
+      "required_sources": ["Instrução institucional de consulta financeira", "Canal financeiro oficial"]
     },
     {
-      "id": "boletos",
+      "id": "fin-bolsas",
       "category": "financeiro",
       "agent": "financeiro",
-      "title": "Boletos e pagamentos",
-      "example_question": "Como encontro meu boleto?",
-      "keywords": [
-        "boleto",
-        "boletos",
-        "pagamento",
-        "pagar",
-        "pix",
-        "qr code",
-        "comprovante"
-      ],
-      "student_guidance": "A emissão de boletos e a confirmação de pagamentos devem ocorrer somente no canal financeiro oficial e autenticado. Confira os dados do beneficiário antes de pagar. A LUMI não emite boletos, QR Codes nem confirma compensação de pagamentos.",
-      "status_label": "Fonte oficial pendente",
-      "required_sources": [
-        "Instruções oficiais de emissão e pagamento"
-      ]
+      "title": "Bolsas, descontos e negociação",
+      "student_guidance": "Informações simuladas sobre renovação de bolsa, Prouni, FIES, desconto pontualidade e parcelamento de débitos em aberto.",
+      "status_label": "Especialista Financeiro · Resposta simulada",
+      "example_question": "Como funciona o desconto de pontualidade ou renegociação?",
+      "keywords": ["bolsa", "desconto", "pontualidade", "prouni", "fies", "negociacao", "renegociar", "divida", "debito", "atraso", "juros", "parcelar"],
+      "required_sources": ["Política financeira vigente", "Canal humano oficial"]
     },
     {
-      "id": "negociacao",
-      "category": "financeiro",
-      "agent": "financeiro",
-      "title": "Cobranças, negociação e dificuldades financeiras",
-      "example_question": "Tenho uma cobrança que não reconheço. O que faço?",
-      "keywords": [
-        "negociação",
-        "acordo",
-        "juros",
-        "multa",
-        "desconto",
-        "bolsa",
-        "cobrança indevida",
-        "dificuldade financeira"
-      ],
-      "student_guidance": "Cobranças não reconhecidas, negociações, bolsas, descontos e dificuldades individuais exigem análise pelo setor responsável. Procure atendimento financeiro humano por um canal oficial. Não envie dados bancários ou credenciais. Este protótipo não abre protocolos nem realiza acordos.",
-      "status_label": "Atendimento humano recomendado",
-      "required_sources": [
-        "Política financeira vigente",
-        "Canal humano oficial"
-      ]
-    },
-    {
-      "id": "matricula",
+      "id": "acad-docs",
       "category": "academico",
       "agent": "academico",
-      "title": "Matrícula e rematrícula",
-      "example_question": "Como faço minha matrícula ou rematrícula?",
-      "keywords": [
-        "matrícula",
-        "rematrícula",
-        "trancamento",
-        "cancelamento",
-        "transferência"
-      ],
-      "student_guidance": "O procedimento depende do tipo de solicitação e do período acadêmico. Confira o comunicado e o calendário institucional vigentes e procure a secretaria ou canal acadêmico oficial para confirmar etapas, requisitos e prazos. A LUMI não confirma matrícula, trancamento ou cancelamento.",
-      "status_label": "Fonte oficial pendente",
-      "required_sources": [
-        "Calendário vigente",
-        "Procedimento oficial",
-        "Canal da secretaria"
-      ]
+      "title": "Declarações, histórico e carteira estudantil",
+      "student_guidance": "Solicitação digital de declaração de vínculo/matrícula, histórico escolar parcial e comprovante para meia-entrada ou estágio.",
+      "status_label": "Especialista Acadêmico · Resposta simulada",
+      "example_question": "Como consigo uma declaração de matrícula para estágio?",
+      "keywords": ["declaracao", "historico", "documento", "documentos", "vinculo", "estagio", "comprovante", "carteirinha", "certificado", "atestado de matricula"],
+      "required_sources": ["Catálogo oficial de documentos", "Procedimento vigente da secretaria"]
     },
     {
-      "id": "documentos",
+      "id": "acad-matricula",
       "category": "academico",
       "agent": "academico",
-      "title": "Documentação, declarações e histórico",
-      "example_question": "Como solicito uma declaração ou histórico?",
-      "keywords": [
-        "documento",
-        "documentos",
-        "documentação",
-        "declaração",
-        "histórico",
-        "certificado",
-        "secretaria"
-      ],
-      "student_guidance": "O documento necessário e o modo de solicitação variam conforme a finalidade. Informe à secretaria qual documento precisa e para que será utilizado; confirme prazo, formato e eventual taxa diretamente na orientação institucional vigente. A LUMI não deve criar listas de documentos ou prazos sem fonte oficial.",
-      "status_label": "Fonte oficial pendente",
-      "required_sources": [
-        "Catálogo oficial de documentos",
-        "Procedimento vigente da secretaria"
-      ]
+      "title": "Matrícula, rematrícula e trancamento",
+      "student_guidance": "Prazos e passos simulados para rematrícula semestral, inclusão/exclusão de disciplinas e trancamento de curso.",
+      "status_label": "Especialista Acadêmico · Resposta simulada",
+      "example_question": "Como faço minha rematrícula ou trancamento de disciplina?",
+      "keywords": ["matricula", "rematricula", "trancar", "trancamento", "cancelar", "cancelamento", "disciplina", "disciplinas", "grade", "curso", "transferencia", "secretaria"],
+      "required_sources": ["Calendário vigente", "Procedimento oficial", "Canal da secretaria"]
     },
     {
-      "id": "humano",
+      "id": "geral-atendimento",
       "category": "geral",
       "agent": "generalista",
-      "title": "Atendimento humano e dúvidas não resolvidas",
-      "example_question": "Quero falar com uma pessoa.",
-      "keywords": [
-        "pessoa",
-        "humano",
-        "atendente",
-        "atendimento",
-        "não resolveu",
-        "falar com alguém",
-        "reclamação"
-      ],
-      "student_guidance": "Você pode preferir atendimento humano, especialmente em situações individuais, financeiras, delicadas, urgentes ou quando a orientação automática não resolver. A LUMI deve indicar somente canais institucionais cadastrados. Neste protótipo, não existe transferência automática nem abertura real de chamado.",
-      "status_label": "Canal oficial a cadastrar",
-      "required_sources": [
-        "Lista validada de canais de atendimento humano"
-      ]
+      "title": "Atendimento geral e transbordo humano",
+      "student_guidance": "Acolhimento inicial e encaminhamento direto para um atendente humano dentro do próprio chat quando necessário.",
+      "status_label": "Orquestrador · Atendimento híbrido",
+      "example_question": "Quero falar com uma pessoa",
+      "keywords": ["oi", "ola", "bom dia", "boa tarde", "boa noite", "ajuda", "pessoa", "humano", "atendente", "falar com alguem", "suporte"],
+      "required_sources": ["Lista validada de canais de atendimento humano"]
+    }
+  ],
+  "simulated_answers": [
+    {
+      "item_id": "cal-provas",
+      "question": "Quando acontecem as provas da A1 e A2?",
+      "triggers": ["prova", "provas", "a1", "a2", "avaliacao", "calendario", "quando", "data"],
+      "answer": "[Simulação] Pelo calendário acadêmico demonstrativo deste semestre:\n• Avaliações A1: previstas para a 8ª semana letiva (entre 13 e 18 de abril).\n• Avaliações A2: previstas para a 16ª semana letiva (entre 08 e 13 de junho).\n• Prova Substitutiva (A3): última semana de junho.\n\nVocê pode conferir a sala exata de cada disciplina na aba 'Minhas Avaliações' do Portal do Aluno."
     },
     {
-      "id": "usabilidade",
-      "category": "geral",
-      "agent": "generalista",
-      "title": "Acessibilidade e facilidade de uso",
-      "example_question": "Como a LUMI pode facilitar minha busca por informações?",
-      "keywords": [
-        "acessibilidade",
-        "dificuldade de encontrar",
-        "onde procurar",
-        "facilidade",
-        "acesso",
-        "interface"
-      ],
-      "student_guidance": "A LUMI deve organizar assuntos em categorias claras, permitir perguntas em linguagem natural e oferecer instruções passo a passo. Quando a pessoa não encontrar o que procura, deve poder reformular a pergunta ou solicitar atendimento humano. Essas prioridades vêm das respostas abertas da pesquisa.",
-      "status_label": "Insight da pesquisa",
-      "required_sources": [
-        "Pesquisa de campo agregada da equipe LUMI"
-      ]
+      "item_id": "cal-provas",
+      "question": "Quando começam e terminam as aulas do semestre?",
+      "triggers": ["semestre", "comeca", "termina", "aula", "aulas", "feriado", "cronograma", "ferias"],
+      "answer": "[Simulação] No cronograma acadêmico demonstrativo:\n• Início das aulas: 10 de fevereiro.\n• Recesso acadêmico: 20 a 31 de julho.\n• Término do período letivo: 30 de junho.\n\nFeriados nacionais e locais seguem o calendário oficial publicado na secretaria virtual."
+    },
+    {
+      "item_id": "segunda-chamada",
+      "question": "Perdi a prova por atestado médico, consigo segunda chamada?",
+      "triggers": ["perdi", "segunda chamada", "atestado", "faltei", "doente", "substitutiva"],
+      "answer": "[Simulação] Sim! Se você perdeu a avaliação por motivo justificado (como atestado médico ou convocação oficial), você pode solicitar a Prova de Segunda Chamada em até 5 dias úteis após a data da prova.\n\nPasso a passo simulado:\n1. Acesse Portal do Aluno > Protocolos > Segunda Chamada.\n2. Anexe o atestado digitalizado em PDF ou foto legível.\n3. Acompanhe o deferimento em até 48h úteis."
+    },
+    {
+      "item_id": "segunda-chamada",
+      "question": "Qual a média para passar e o limite de faltas?",
+      "triggers": ["media", "nota", "notas", "passar", "aprovacao", "falta", "faltas", "frequencia", "reprovar"],
+      "answer": "[Simulação] Nos critérios acadêmicos demonstrativos:\n• Média para aprovação direta: 7,0 (composta pelas avaliações A1 e A2).\n• Frequência mínima exigida: 75% de presença nas aulas da disciplina.\n• Caso a média fique entre 4,0 e 6,9, o estudante pode realizar a avaliação final/substitutiva."
+    },
+    {
+      "item_id": "fin-boletos",
+      "question": "Onde emito a segunda via do meu boleto ou pago com PIX?",
+      "triggers": ["boleto", "boletos", "segunda via", "2 via", "mensalidade", "pagar", "pix", "fatura"],
+      "answer": "[Simulação] Para emitir sua 2ª via de boleto ou gerar o código PIX Copia e Cola:\n1. Entre no Portal do Aluno > Financeiro > Meus Boletos.\n2. Selecione a parcela em aberto do mês vigente.\n3. Clique em 'Gerar PIX' (baixa em até 30 minutos) ou 'Baixar PDF do Boleto'.\n\nLembrete: pagamentos realizados até o dia 10 mantêm o desconto de pontualidade."
+    },
+    {
+      "item_id": "fin-boletos",
+      "question": "Meu boleto venceu ontem, perdi o desconto ou tem juros?",
+      "triggers": ["venceu", "vencido", "atrasado", "atraso", "juros", "multa"],
+      "answer": "[Simulação] Quando um boleto ultrapassa a data de vencimento, o sistema recalcula automaticamente o valor sem o bônus de pontualidade e aplica multa de 2% + juros proporcionais ao dia.\n\nVocê pode atualizar o boleto diretamente no Portal Financeiro para pagamento no mesmo dia ou clicar em 'Falar com pessoa' aqui no chat se precisar analisar uma condição especial."
+    },
+    {
+      "item_id": "fin-bolsas",
+      "question": "Como funciona a renegociação de mensalidades em atraso?",
+      "triggers": ["negociar", "renegociar", "negociacao", "divida", "debito", "parcelar", "acordo"],
+      "answer": "[Simulação] Para parcelas vencidas há mais de 30 dias, o portal libera opções de parcelamento no cartão de crédito em até 6x ou entrada + boleto.\n\nComo acordos envolvem análise individual do seu CPF e contrato, recomendo clicar no botão 'Falar com pessoa' no topo desta conversa para simularmos as parcelas."
+    },
+    {
+      "item_id": "fin-bolsas",
+      "question": "Como renovo minha bolsa ou FIES/Prouni?",
+      "triggers": ["bolsa", "prouni", "fies", "desconto", "renovacao", "aditamento"],
+      "answer": "[Simulação] A renovação de bolsas institucionais ocorre automaticamente na rematrícula desde que o aluno mantenha aprovação em pelo menos 75% das disciplinas cursadas. Para Prouni e FIES, o aditamento semestral é realizado via portal do MEC/SisFIES após convocação da CPSA do campus."
+    },
+    {
+      "item_id": "acad-docs",
+      "question": "Como consigo uma declaração de matrícula para estágio ou transporte?",
+      "triggers": ["declaracao", "vinculo", "estagio", "comprovante", "matricula", "transporte", "carteirinha"],
+      "answer": "[Simulação] A Declaração de Vínculo / Matrícula é emitida gratuitamente e na hora com assinatura digital:\n1. Acesse Portal do Aluno > Secretaria Digital > Documentos.\n2. Escolha 'Declaração de Matrícula (Simples ou com Grade Horária)'.\n3. O PDF com código de validação QR Code é gerado imediatamente."
+    },
+    {
+      "item_id": "acad-docs",
+      "question": "Como peço meu histórico escolar?",
+      "triggers": ["historico", "escolar", "notas antigas", "ementa", "programa"],
+      "answer": "[Simulação] O Histórico Escolar Parcial pode ser baixado gratuitamente na Secretaria Digital em até 24 horas úteis após a solicitação. Caso precise de Histórico Oficial carimbado para transferência externa, o prazo simulado de emissão é de até 5 dias úteis."
+    },
+    {
+      "item_id": "acad-matricula",
+      "question": "Como faço minha rematrícula ou inclusão de disciplinas?",
+      "triggers": ["rematricula", "matricula", "incluir", "disciplina", "grade", "horario", "turma"],
+      "answer": "[Simulação] A rematrícula online fica aberta no início de cada semestre:\n1. Confirme a quitação ou acordo de pendências financeiras.\n2. Acesse Portal do Aluno > Rematrícula Online.\n3. Confira as disciplinas sugeridas da sua matriz, ajuste horários disponíveis e confirme o aceite do contrato."
+    },
+    {
+      "item_id": "acad-matricula",
+      "question": "Quero trancar meu curso ou cancelar uma matéria, como funciona?",
+      "triggers": ["trancar", "trancamento", "cancelar", "cancelamento", "desistir", "sair"],
+      "answer": "[Simulação] O pedido de trancamento de matrícula ou exclusão de disciplina pode ser aberto via protocolo digital até a data limite prevista no calendário acadêmico.\n\nAntes de concluir o trancamento, um orientador acadêmico entra em contato para verificar alternativas de horário ou bolsa. Deseja falar com um atendente agora?"
     }
   ],
   "survey": {
     "topics": [
-      {
-        "name": "Calendário, provas e disciplinas",
-        "count": 15,
-        "percent": 35.7
-      },
-      {
-        "name": "Financeiro e mensalidades",
-        "count": 15,
-        "percent": 35.7
-      },
-      {
-        "name": "Matrícula e documentação",
-        "count": 7,
-        "percent": 16.7
-      },
-      {
-        "name": "Outros",
-        "count": 5,
-        "percent": 11.9
-      }
+      { "name": "Calendário, provas e disciplinas", "count": 15, "percent": 35.7 },
+      { "name": "Financeiro e mensalidades", "count": 15, "percent": 35.7 },
+      { "name": "Matrícula e documentação", "count": 7, "percent": 16.7 },
+      { "name": "Outros", "count": 5, "percent": 11.9 }
     ],
-    "whatsapp": {
-      "yes": 24,
-      "no": 18
-    },
-    "response_style": {
-      "detailed": 17,
-      "direct": 14,
-      "mixed": 3,
-      "unclear": 8
-    }
+    "whatsapp": { "yes": 24, "no": 18 },
+    "response_style": { "detailed": 17, "direct": 14, "mixed": 3, "unclear": 8 }
   },
   "global_rules": [
     "Responder em pt-BR, com clareza e acolhimento.",
-    "Responder diretamente quando houver conteúdo validado.",
+    "Responder diretamente quando houver conteúdo validado ou simulado.",
     "Não inventar regras, datas, valores, prazos, documentos, contatos ou procedimentos.",
-    "Distinguir informação confirmada de orientação geral e pendência.",
-    "Não simular acesso a sistemas ou ações não integradas.",
-    "Encaminhar casos individuais, sensíveis, complexos ou não resolvidos para canal humano validado.",
+    "Distinguir informação confirmada de orientação geral e simulação.",
+    "Encaminhar casos individuais, sensíveis, complexos ou não resolvidos para atendimento humano.",
     "Não solicitar senhas, códigos de autenticação ou dados completos de cartão.",
     "Usar a pesquisa apenas para priorizar temas e experiência, nunca para comprovar regras institucionais."
   ]
