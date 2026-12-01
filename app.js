@@ -144,7 +144,36 @@ function syncKbStorage() {
   try { localStorage.setItem(KB_STORAGE_KEY, JSON.stringify(knowledge)); } catch (e) {}
 }
 
-function loadLogs() {
+// ==========================================
+// LOGS COMPARTILHADOS COM SUPABASE
+// ==========================================
+async function fetchLogsFromSupabase() {
+  const { data, error } = await supabaseClient
+    .from('chat_logs')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(200);
+
+  if (!error && data) {
+    chatLogs = data.map(row => ({
+      id: row.id,
+      timestamp: row.created_at,
+      channel: row.channel,
+      question: row.question,
+      category: row.category,
+      agent: row.agent,
+      sentiment: row.sentiment,
+      confidence: row.confidence,
+      isFallback: Boolean(row.is_fallback)
+    }));
+    try { localStorage.setItem(LOGS_STORAGE_KEY, JSON.stringify(chatLogs)); } catch (e) {}
+    renderLogsDashboard();
+  } else {
+    loadLogsLocalFallback();
+  }
+}
+
+function loadLogsLocalFallback() {
   try {
     const raw = localStorage.getItem(LOGS_STORAGE_KEY);
     chatLogs = raw ? JSON.parse(raw) : [];
@@ -153,15 +182,34 @@ function loadLogs() {
   }
 }
 
-function saveLogEntry(entry) {
-  chatLogs.unshift({
+async function saveLogEntry(entry) {
+  const nowIso = new Date().toISOString();
+  const localItem = {
     id: Date.now(),
-    timestamp: new Date().toISOString(),
+    timestamp: nowIso,
     ...entry
-  });
+  };
+
+  chatLogs.unshift(localItem);
   if (chatLogs.length > 200) chatLogs = chatLogs.slice(0, 200);
   try { localStorage.setItem(LOGS_STORAGE_KEY, JSON.stringify(chatLogs)); } catch (e) {}
   renderLogsDashboard();
+
+  const { error } = await supabaseClient
+    .from('chat_logs')
+    .insert([{
+      channel: entry.channel,
+      question: entry.question,
+      category: entry.category,
+      agent: entry.agent,
+      sentiment: entry.sentiment,
+      confidence: entry.confidence,
+      is_fallback: Boolean(entry.isFallback)
+    }]);
+
+  if (error) {
+    console.warn("Aviso ao salvar log no Supabase:", error.message);
+  }
 }
 
 function answerLocal(q) {
@@ -307,7 +355,7 @@ async function resolveAnswer(q, sourceChannel = "chat") {
     result = answerLocal(q);
   }
 
-  saveLogEntry({
+  await saveLogEntry({
     channel: sourceChannel,
     question: q,
     category: result.category,
@@ -495,6 +543,7 @@ async function saveKbItem() {
   }
 
   const nowIso = new Date().toISOString();
+  const finalKeywords = keywords.length ? keywords : norm(title).split(" ").filter(Boolean);
 
   if (id) {
     const { error } = await supabaseClient
@@ -504,32 +553,22 @@ async function saveKbItem() {
         category: categoryVal,
         agent: AGENT_BY_CATEGORY[categoryVal] || "generalista",
         summary: guidance,
-        keywords: keywords.length ? keywords : norm(title).split(" ").filter(Boolean)
+        keywords: finalKeywords,
+        example_answer: guidance,
+        validation_status: validationVal,
+        source: sourceVal,
+        reviewed_at: nowIso.slice(0, 10)
       })
       .eq('id', id);
 
     if (error) {
-      console.warn("Atualizando localmente (Supabase bloqueou escrita):", error);
+      console.error("Erro ao atualizar no Supabase:", error);
+      showToast("Erro ao salvar no Supabase: " + error.message);
+      return;
     }
 
-    knowledge.items = knowledge.items.map(it =>
-      it.id === id
-        ? {
-            ...it,
-            title,
-            category: categoryVal,
-            agent: AGENT_BY_CATEGORY[categoryVal] || "generalista",
-            validation_status: validationVal,
-            source: sourceVal,
-            reviewed_at: nowIso.slice(0, 10),
-            keywords,
-            student_guidance: guidance,
-            summary: guidance,
-            updatedAt: nowIso
-          }
-        : it
-    );
-    showToast("Tópico atualizado");
+    await fetchOriginalKnowledge();
+    showToast("Tópico atualizado e sincronizado!");
   } else {
     const slug = norm(title).replace(/\s+/g, "-").slice(0, 24) || "topico";
     const newId = `${slug}-${Date.now().toString().slice(-4)}`;
@@ -539,9 +578,13 @@ async function saveKbItem() {
       agent: AGENT_BY_CATEGORY[categoryVal] || "generalista",
       title,
       summary: guidance,
-      keywords: keywords.length ? keywords : norm(title).split(" ").filter(Boolean),
+      keywords: finalKeywords,
       example_question: title,
-      example_answer: guidance
+      example_answer: guidance,
+      validation_status: validationVal,
+      source: sourceVal,
+      reviewed_at: nowIso.slice(0, 10),
+      deleted_at: null
     };
 
     const { error } = await supabaseClient
@@ -549,51 +592,59 @@ async function saveKbItem() {
       .insert([newItem]);
 
     if (error) {
-      console.warn("Inserindo localmente (Supabase bloqueou escrita):", error);
+      console.error("Erro ao inserir no Supabase:", error);
+      showToast("Erro ao salvar no Supabase: " + error.message);
+      return;
     }
 
-    knowledge.items.unshift({
-      ...newItem,
-      validation_status: validationVal,
-      source: sourceVal,
-      reviewed_at: nowIso.slice(0, 10),
-      student_guidance: guidance,
-      status_label: `${VALIDATION_LABELS[validationVal]} · Base editável`,
-      deletedAt: null,
-      updatedAt: nowIso
-    });
-    showToast("Novo tópico adicionado");
+    await fetchOriginalKnowledge();
+    showToast("Novo tópico salvo na nuvem!");
   }
 
-  syncKbStorage();
   closeKbForm();
-  render();
 }
 
-function moveKbToTrash(id) {
-  knowledge.items = knowledge.items.map(it =>
-    it.id === id ? { ...it, deletedAt: new Date().toISOString() } : it
-  );
-  syncKbStorage();
-  render();
+async function moveKbToTrash(id) {
+  const nowIso = new Date().toISOString();
+  const { error } = await supabaseClient
+    .from('topics')
+    .update({ deleted_at: nowIso })
+    .eq('id', id);
+
+  if (error) {
+    showToast("Erro ao mover para lixeira: " + error.message);
+    return;
+  }
+  await fetchOriginalKnowledge();
   showToast("Movido para a lixeira");
 }
 
-function restoreKbFromTrash(id) {
-  knowledge.items = knowledge.items.map(it =>
-    it.id === id ? { ...it, deletedAt: null, updatedAt: new Date().toISOString() } : it
-  );
-  syncKbStorage();
-  render();
+async function restoreKbFromTrash(id) {
+  const { error } = await supabaseClient
+    .from('topics')
+    .update({ deleted_at: null })
+    .eq('id', id);
+
+  if (error) {
+    showToast("Erro ao restaurar: " + error.message);
+    return;
+  }
+  await fetchOriginalKnowledge();
   showToast("Tópico restaurado");
 }
 
 async function deleteKbForever(id) {
   if (!confirm("Excluir este tópico permanentemente?")) return;
-  await supabaseClient.from('topics').delete().eq('id', id);
-  knowledge.items = knowledge.items.filter(it => it.id !== id);
-  syncKbStorage();
-  render();
+  const { error } = await supabaseClient
+    .from('topics')
+    .delete()
+    .eq('id', id);
+
+  if (error) {
+    showToast("Erro ao excluir: " + error.message);
+    return;
+  }
+  await fetchOriginalKnowledge();
   showToast("Excluído permanentemente");
 }
 
@@ -913,6 +964,7 @@ async function fetchOriginalKnowledge() {
 
   const formattedItems = (topics || []).map(t => ({
     ...t,
+    deletedAt: t.deleted_at || null,
     student_guidance: t.student_guidance || t.summary || ""
   }));
 
@@ -926,6 +978,7 @@ async function fetchOriginalKnowledge() {
     }));
 
   knowledge = { items: formattedItems, simulated_answers: simulatedAnswers };
+  syncKbStorage();
   render();
 }
 
@@ -933,22 +986,34 @@ async function fetchOriginalKnowledge() {
 // SUPABASE REALTIME (Sincronização em tempo real)
 // ==========================================
 supabaseClient
-  .channel('public:topics')
+  .channel('lumi-realtime')
   .on(
     'postgres_changes',
     { event: '*', schema: 'public', table: 'topics' },
-    (payload) => {
-      console.log('Mudança detectada no Supabase em tempo real:', payload);
+    () => {
       fetchOriginalKnowledge();
+      showToast("Base atualizada em tempo real!");
     }
   )
-  .subscribe();
+  .on(
+    'postgres_changes',
+    { event: '*', schema: 'public', table: 'chat_logs' },
+    () => {
+      fetchLogsFromSupabase();
+    }
+  )
+  .subscribe((status) => {
+    const pill = $("#enginePill");
+    if (pill && status === 'SUBSCRIBED') {
+      pill.textContent = "● Supabase Realtime Ativo";
+    }
+  });
 
 // ==========================================
 // INICIALIZAÇÃO E EVENTOS DA INTERFACE
 // ==========================================
 document.addEventListener("DOMContentLoaded", async () => {
-  loadLogs();
+  await fetchLogsFromSupabase();
   renderLogsDashboard();
 
   const savedTheme = localStorage.getItem("lumi-theme") || "dark";
@@ -1056,11 +1121,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const clearLogsBtn = $("#clearLogsBtn");
   if (clearLogsBtn) {
-    clearLogsBtn.addEventListener("click", () => {
+    clearLogsBtn.addEventListener("click", async () => {
+      await supabaseClient.from('chat_logs').delete().neq('id', 0);
       chatLogs = [];
       try { localStorage.removeItem(LOGS_STORAGE_KEY); } catch (e) {}
       renderLogsDashboard();
-      showToast("Logs limpos");
+      showToast("Logs limpos na nuvem");
     });
   }
 
@@ -1107,11 +1173,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     await fetchOriginalKnowledge();
   } catch (e) {
     console.warn("Erro ao carregar dados iniciais do Supabase:", e);
-  }
-
-  const pill = $("#enginePill");
-  if (pill) {
-    pill.textContent = AI_WEBHOOK_URL ? "● IA Conectada" : "● Supabase Conectado";
   }
 
   restartChat(true);
