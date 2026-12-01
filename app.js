@@ -1,3 +1,9 @@
+// Configuração do Supabase (Substitua pelos seus dados reais do painel)
+const SUPABASE_URL = 'https://utpxzmvzrnogyaynypdo.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_SIx9hjqK6JcQyjW6k8qSSw_JRAdA1fg';
+
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
 const titles = {
   inicio: "Bem-vindo à LUMI",
   chat: "Converse com a LUMI",
@@ -855,10 +861,18 @@ async function runFullTestSuite() {
   showToast(`Bateria concluída: ${passed}/${TEST_SUITE.length} aprovados`);
 }
 
+// Carrega os tópicos diretamente da tabela 'topics' no Supabase
 async function fetchOriginalKnowledge() {
-  const r = await fetch("knowledge-base/conteudos.json");
-  if (!r.ok) throw new Error("HTTP " + r.status);
-  knowledge = await r.json();
+  let { data: topics, error } = await supabase
+    .from('topics')
+    .select('*');
+  
+  if (error) {
+    console.error("Erro ao carregar do Supabase:", error);
+    throw error;
+  }
+
+  knowledge = { items: topics || [], simulated_answers: [] };
   render();
 }
 
@@ -884,7 +898,7 @@ async function load() {
     await fetchOriginalKnowledge();
   } catch (e) {
     $("#knowledgeCards").innerHTML =
-      "<p>Não foi possível carregar <code>knowledge-base/conteudos.json</code>. Inicie o servidor local com <code>python -m http.server 8000</code> e acesse <code>http://localhost:8000</code>.</p>";
+      "<p>Não foi possível carregar os dados do Supabase. Verifique sua conexão ou as credenciais configuradas.</p>";
   }
 }
 
@@ -956,14 +970,14 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   $("#kbResetBtn")?.addEventListener("click", async () => {
-    if (!confirm("Descartar alterações locais e recarregar o conteudos.json original?")) return;
+    if (!confirm("Descartar alterações locais e recarregar os dados do Supabase?")) return;
     localStorage.removeItem(KB_STORAGE_KEY);
     closeKbForm();
     try {
       await fetchOriginalKnowledge();
-      showToast("Base restaurada ao padrão");
+      showToast("Base recarregada do Supabase");
     } catch (e) {
-      showToast("Erro ao recarregar JSON original");
+      showToast("Erro ao recarregar do Supabase");
     }
   });
 
