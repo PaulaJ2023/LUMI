@@ -8,12 +8,13 @@ const titles = {
   testes: "Área de testes"
 };
 
-// Quando conectar ao n8n ou backend de IA, cole a URL do endpoint aqui (ex.: "https://seu-n8n.app/webhook/lumi-chat")
+// Endpoint opcional para conectar n8n / backend de IA (ex.: "https://seu-n8n.app/webhook/lumi-chat")
 const AI_WEBHOOK_URL = "";
-const KB_STORAGE_KEY = "lumi_conteudos_v1";
-const LOGS_STORAGE_KEY = "lumi_logs_v1";
+const KB_STORAGE_KEY = "lumi_conteudos_v2";
+const LOGS_STORAGE_KEY = "lumi_chat_logs_v1";
 
 let knowledge = { items: [], simulated_answers: [] };
+let chatLogs = [];
 let humanMode = false;
 let humanStep = 0;
 let kbTab = "active";
@@ -41,6 +42,7 @@ function go(page) {
   });
   $("#pageTitle").textContent = titles[page];
   $("#sidebar").classList.remove("open");
+  if (page === "painel") renderLogsDashboard();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -81,12 +83,17 @@ function tokenize(text) {
     .map(stem);
 }
 
+// Detecção refinada de sentimento: evita marcar dúvidas informativas ("não consigo achar o calendário") como urgentes
 function detectSentiment(q) {
   const s = norm(q);
-  if (/desesper|urgente|perdi|raiva|absurdo|reclam|atrasad|vencid|venceu|reprov|multa|juros/.test(s)) {
+  const raw = String(q || "");
+  const hasUrgentWords = /\b(desesperad[oa]?|urgente|urgencia|socorro|raiva|absurdo|absurda|revoltad[oa]?|pessimo|horrivel|inaceitavel|reclamacao|bloquead[oa]?|reprovad[oa]?|perdi o prazo|vai vencer hoje|vence hoje)\b/.test(s);
+  const hasExclamationDistress = raw.includes("!") && /\b(perdi|vencid[oa]?|venceu|multa|juros|erro|travou|nao abre|ninguem responde)\b/.test(s);
+
+  if (hasUrgentWords || hasExclamationDistress) {
     return "Urgente / Frustrado";
   }
-  if (/obrigad|valeu|otimo|legal|perfeito|bom dia|boa tarde|boa noite|ola|oi/.test(s)) {
+  if (/\b(obrigad[oa]?|valeu|otim[oa]|legal|perfeit[oa]|bom dia|boa tarde|boa noite|ola|oi|ajudou muito)\b/.test(s)) {
     return "Positivo / Cordial";
   }
   return "Neutro / Informativo";
@@ -115,11 +122,10 @@ const AGENT_BY_CATEGORY = {
   geral: "generalista"
 };
 
-const STATUS_BY_CATEGORY = {
-  campus: "Especialista Campus · Base editável",
-  financeiro: "Especialista Financeiro · Base editável",
-  academico: "Especialista Acadêmico · Base editável",
-  geral: "Orquestrador · Base editável"
+const VALIDATION_LABELS = {
+  simulado: "Simulado (Demonstração)",
+  oficial_validado: "Oficial Validado",
+  pendente_revisao: "Pendente de Revisão"
 };
 
 function activeItems() {
@@ -136,88 +142,22 @@ function syncKbStorage() {
 
 function loadLogs() {
   try {
-    return JSON.parse(localStorage.getItem(LOGS_STORAGE_KEY) || "[]");
+    const raw = localStorage.getItem(LOGS_STORAGE_KEY);
+    chatLogs = raw ? JSON.parse(raw) : [];
   } catch (e) {
-    return [];
+    chatLogs = [];
   }
 }
 
-function recordInteraction(question, result, origin = "chat") {
-  const logs = loadLogs();
-  const isFallback = String(result.confidence || "").startsWith("Baixa");
-  logs.unshift({
-    id: "log-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+function saveLogEntry(entry) {
+  chatLogs.unshift({
+    id: Date.now(),
     timestamp: new Date().toISOString(),
-    origin,
-    question,
-    category: result.category || "geral",
-    agent: result.agent || AGENT_NAMES.geral,
-    sentiment: result.sentiment || "Neutro / Informativo",
-    confidence: result.confidence || "N/A",
-    isFallback,
-    triggerHuman: Boolean(result.triggerHuman)
+    ...entry
   });
-  try {
-    localStorage.setItem(LOGS_STORAGE_KEY, JSON.stringify(logs.slice(0, 200)));
-  } catch (e) {}
-  renderTelemetrySummary();
-}
-
-function renderTelemetrySummary() {
-  const targets = [$("#telemetrySummary"), $("#panelTelemetrySummary")].filter(Boolean);
-  if (!targets.length) return;
-  const logs = loadLogs();
-
-  if (!logs.length) {
-    targets.forEach(box => {
-      box.innerHTML = "<p>Nenhuma interação registrada neste navegador ainda. Faça perguntas no chat ou rode testes na Área de testes.</p>";
-    });
-    return;
-  }
-
-  const byCat = { campus: 0, financeiro: 0, academico: 0, geral: 0 };
-  const bySent = {};
-  let fallbacks = 0;
-
-  logs.forEach(item => {
-    byCat[item.category] = (byCat[item.category] || 0) + 1;
-    bySent[item.sentiment] = (bySent[item.sentiment] || 0) + 1;
-    if (item.isFallback) fallbacks++;
-  });
-
-  const sentText = Object.entries(bySent)
-    .map(([k, v]) => `${k}: ${v}`)
-    .join(" · ");
-
-  const recentRows = logs.slice(0, 5).map(l => {
-    const dt = new Date(l.timestamp).toLocaleString("pt-BR", {
-      day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
-    });
-    return `<li><strong>[${dt} · ${l.origin.toUpperCase()}]</strong> "${l.question}" → <em>${l.category.toUpperCase()}</em> · ${l.sentiment} (${l.confidence})</li>`;
-  }).join("");
-
-  const html = `
-    <p><strong>Total registrado:</strong> ${logs.length} interações · <strong>Fallbacks:</strong> ${fallbacks}</p>
-    <p><strong>Por assunto:</strong> Campus (${byCat.campus}), Financeiro (${byCat.financeiro}), Acadêmico (${byCat.academico}), Geral (${byCat.geral})</p>
-    <p><strong>Sentimentos detectados:</strong> ${sentText}</p>
-    <ul style="margin:10px 0 0;padding-left:18px;font-size:11px;color:var(--muted);line-height:1.7;">${recentRows}</ul>
-  `;
-
-  targets.forEach(box => {
-    box.innerHTML = html;
-  });
-}
-
-function exportLogsJson() {
-  const logs = loadLogs();
-  const blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), total: logs.length, logs }, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "lumi-logs-interacoes.json";
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast("Logs exportados");
+  if (chatLogs.length > 200) chatLogs = chatLogs.slice(0, 200);
+  try { localStorage.setItem(LOGS_STORAGE_KEY, JSON.stringify(chatLogs)); } catch (e) {}
+  renderLogsDashboard();
 }
 
 function answerLocal(q) {
@@ -234,7 +174,8 @@ function answerLocal(q) {
       sentiment,
       confidence: "Alta (Saudação)",
       status: "Atendimento ativo · Base unificada",
-      text: "Olá! Tudo ótimo por aqui. Sou a LUMI, sua assistente universitária.\n\nVocê pode me perguntar livremente sobre:\n• Datas de provas (A1/A2) e calendário acadêmico\n• Boletos, descontos e negociação financeira\n• Declarações, histórico, matrícula e trancamento\n\nSe preferir, clique em 'Falar com pessoa' no topo para atendimento humano."
+      isFallback: false,
+      text: "Olá! Tudo ótimo por aqui. Sou a LUMI, sua assistente universitária.\n\nVocê pode me perguntar livremente sobre:\n• Datas de provas (A1/A2/A3) e calendário acadêmico\n• Boletos, descontos e negociação financeira\n• Declarações, histórico, matrícula e trancamento\n\nSe preferir, clique em 'Falar com pessoa' no topo para atendimento humano."
     };
   }
 
@@ -244,7 +185,8 @@ function answerLocal(q) {
       agent: "Transbordo · Atendimento Humano",
       sentiment,
       confidence: "Alta (Intenção de transbordo)",
-      status: "Encaminhamento humano disponível",
+      status: "Encaminhamento humano acionado",
+      isFallback: false,
       triggerHuman: true,
       text: "Entendi! Estou transferindo sua conversa para um atendente humano da secretaria agora mesmo..."
     };
@@ -279,12 +221,14 @@ function answerLocal(q) {
 
   if (bestMatch && bestScore >= 3.5) {
     const matchedCat = bestMatch.owner ? bestMatch.owner.category : c;
+    const valTag = VALIDATION_LABELS[bestMatch.owner?.validation_status] || "Simulado (Demonstração)";
     return {
       category: matchedCat,
       agent: AGENT_NAMES[matchedCat] || agentName,
       sentiment,
       confidence: bestScore >= 7 ? "Alta (" + bestScore.toFixed(1) + " pts)" : "Média (" + bestScore.toFixed(1) + " pts)",
-      status: "Resposta simulada · Base de conhecimento",
+      status: `${valTag} · Base de conhecimento`,
+      isFallback: false,
       text: bestMatch.sample.answer
     };
   }
@@ -293,21 +237,23 @@ function answerLocal(q) {
     x => x.category === c && (x.keywords || []).some(k => qTokens.includes(stem(norm(k))) || s.includes(norm(k)))
   );
   if (item && c !== "geral") {
+    const valTag = VALIDATION_LABELS[item.validation_status] || "Simulado (Demonstração)";
     return {
       category: c,
       agent: agentName,
       sentiment,
       confidence: "Média (Tópico identificado)",
-      status: item.status_label || "Orientação simulada",
-      text: `[Simulação - ${item.title}]\n${item.student_guidance}\n\nSe quiser detalhes mais específicos sobre esse tema ou atendimento personalizado, você pode reformular sua dúvida ou clicar em 'Falar com pessoa' no topo do chat.`
+      status: `${valTag} · ${item.title}`,
+      isFallback: false,
+      text: `[${valTag} - ${item.title}]\n${item.student_guidance}\n\nFonte de referência: ${item.source || "A validar com setor institucional"}.\nSe quiser atendimento personalizado, clique em 'Falar com pessoa' no topo do chat.`
     };
   }
 
   const fallback = {
-    campus: "Para datas específicas de calendário, provas ou eventos que não estão na minha base simulada, consulte o calendário vigente no Portal do Aluno ou acione um atendente humano aqui no chat.",
-    financeiro: "Para consultas individuais de valores, acordos personalizados ou baixa de pagamentos, acione o atendimento humano clicando em 'Falar com pessoa' no topo do chat. Por segurança, não envie senhas ou dados bancários aqui.",
-    academico: "Para solicitações acadêmicas específicas que exigem análise do seu histórico curricular, você pode abrir um protocolo na Secretaria Digital ou conversar com um atendente humano aqui mesmo.",
-    geral: "Não encontrei uma resposta exata para isso na minha base universitária. Posso te ajudar com:\n• Calendário, provas e segunda chamada\n• Boletos, mensalidades e bolsas\n• Declarações, histórico e matrícula\n\nSe o seu assunto for outro, clique em 'Falar com pessoa' no topo para falar com a equipe."
+    campus: "Não encontrei uma resposta específica para essa dúvida na minha base atual de Campus e Vida Acadêmica. Para datas específicas de turma ou avaliações, consulte o Portal do Aluno ou acione um atendente humano aqui no chat.",
+    financeiro: "Não encontrei essa regra específica na base financeira. Para consultas individuais de valores, acordos personalizados ou baixa de pagamentos, clique em 'Falar com pessoa' no topo do chat. Por segurança, não envie senhas ou dados bancários aqui.",
+    academico: "Não encontrei esse procedimento específico na base acadêmica. Para solicitações que exigem análise do seu histórico curricular, abra um protocolo na Secretaria Digital ou converse com um atendente humano aqui mesmo.",
+    geral: "Não encontrei uma resposta exata para isso na minha base universitária. Posso ajudar com:\n• Calendário, provas e segunda chamada\n• Boletos, mensalidades e bolsas\n• Declarações, histórico e matrícula\n\nSe o seu assunto for outro ou estiver fora do escopo acadêmico, clique em 'Falar com pessoa' no topo para falar com a equipe."
   };
 
   return {
@@ -316,11 +262,13 @@ function answerLocal(q) {
     sentiment,
     confidence: "Baixa (Fallback acionado)",
     status: "Fora de escopo / Orientação geral",
+    isFallback: true,
     text: fallback[c]
   };
 }
 
-async function resolveAnswer(q) {
+async function resolveAnswer(q, sourceChannel = "chat") {
+  let result;
   if (AI_WEBHOOK_URL) {
     try {
       const res = await fetch(AI_WEBHOOK_URL, {
@@ -334,12 +282,13 @@ async function resolveAnswer(q) {
       });
       if (res.ok) {
         const data = await res.json();
-        return {
+        result = {
           category: data.category || category(q),
           agent: data.agent || AGENT_NAMES[data.category || category(q)],
           sentiment: data.sentiment || detectSentiment(q),
           confidence: data.confidence || "IA Conectada",
           status: data.status || "Resposta via IA",
+          isFallback: Boolean(data.isFallback),
           triggerHuman: Boolean(data.triggerHuman),
           text: data.text || data.answer
         };
@@ -348,7 +297,22 @@ async function resolveAnswer(q) {
       console.warn("Falha ao conectar com AI_WEBHOOK_URL, usando motor local:", err);
     }
   }
-  return answerLocal(q);
+
+  if (!result) {
+    result = answerLocal(q);
+  }
+
+  saveLogEntry({
+    channel: sourceChannel,
+    question: q,
+    category: result.category,
+    agent: result.agent,
+    sentiment: result.sentiment,
+    confidence: result.confidence,
+    isFallback: result.isFallback
+  });
+
+  return result;
 }
 
 function add(text, type, meta) {
@@ -387,7 +351,7 @@ function setHumanMode(active, silent = false) {
       add("Você foi transferido para o atendimento humano simulado.", "system");
       setTimeout(() => {
         add(
-          "Olá! Aqui é a Camila, da Central de Atendimento ao Aluno. Recebi o histórico da sua conversa com a LUMI. Me conte seu RA ou detalhe o que você precisa resolver para eu te ajudar!",
+          "Olá! Aqui é a Camila, da Central de Atendimento ao Aluno. Recebi o histórico da sua conversa com a LUMI. Me conte sua dúvida ou número de protocolo para eu te ajudar!",
           "human",
           "Atendente Humana · Chat ao vivo simulado"
         );
@@ -412,6 +376,16 @@ function replyAsHuman(userText) {
   const s = norm(userText);
   let reply = "";
 
+  saveLogEntry({
+    channel: "chat-humano",
+    question: userText,
+    category: "humano",
+    agent: "Camila Santos · Atendimento Humano",
+    sentiment: detectSentiment(userText),
+    confidence: "Atendimento Humano",
+    isFallback: false
+  });
+
   if (/(voltar|robo|lumi|bot|encerrar|tchau|obrigad)/.test(s) && humanStep > 1) {
     reply = "Por nada! Vou encerrar meu atendimento por aqui e deixar a LUMI à disposição se precisar de mais alguma consulta rápida. Bons estudos!";
     setTimeout(() => {
@@ -422,9 +396,9 @@ function replyAsHuman(userText) {
   }
 
   if (humanStep === 1) {
-    reply = "Perfeito, já localizei seu cadastro simulado aqui no sistema! Para esse caso específico, abri um chamado prioritário de análise (Protocolo #2026-8841).\n\nVocê gostaria que eu enviasse o resumo dessa solicitação por e-mail ou tem mais alguma dúvida que eu possa verificar agora?";
+    reply = "Perfeito, já registrei sua solicitação no atendimento simulado (Protocolo #2026-8841).\n\nVocê gostaria que eu detalhasse os próximos passos por aqui ou tem mais alguma dúvida que eu possa verificar agora?";
   } else if (humanStep === 2) {
-    reply = "Anotado! Já registrei essa observação no seu protocolo e o retorno oficial ocorre em até 1 dia útil no seu e-mail institucional.\n\nPosso ajudar em mais alguma coisa ou posso devolver o chat para a LUMI?";
+    reply = "Anotado! Já deixei essa observação registrada no protocolo simulado.\n\nPosso ajudar em mais alguma coisa ou posso devolver o chat para a LUMI?";
   } else {
     reply = "Certo! Tudo registrado no seu atendimento simulado. Se quiser voltar para o autoatendimento da LUMI, basta clicar em 'Voltar para LUMI' no topo da conversa.";
   }
@@ -453,15 +427,13 @@ async function ask(q) {
     return;
   }
 
-  const r = await resolveAnswer(q);
-  recordInteraction(q, r, "chat");
-
+  const r = await resolveAnswer(q, "chat");
   setTimeout(() => {
     if (r.triggerHuman) {
-      add(r.text, "bot", r.agent);
+      add(r.text, "bot", `${r.agent} · Sentimento: ${r.sentiment}`);
       setTimeout(() => setHumanMode(true), 400);
     } else {
-      add(r.text, "bot", `${r.agent} · ${r.status}`);
+      add(r.text, "bot", `${r.agent} · ${r.status} · Sentimento: ${r.sentiment}`);
     }
   }, 200);
 }
@@ -481,6 +453,8 @@ function openKbForm(item = null) {
   $("#kbEditId").value = item ? item.id : "";
   $("#kbTitleInput").value = item ? item.title : "";
   $("#kbCategoryInput").value = item ? item.category : "campus";
+  $("#kbValidationInput").value = item ? (item.validation_status || "simulado") : "simulado";
+  $("#kbSourceInput").value = item ? (item.source || "") : "";
   $("#kbKeywordsInput").value = item ? (item.keywords || []).join(", ") : "";
   $("#kbGuidanceInput").value = item ? item.student_guidance : "";
   $("#kbTitleInput").focus();
@@ -495,6 +469,8 @@ function saveKbItem() {
   const id = $("#kbEditId").value.trim();
   const title = $("#kbTitleInput").value.trim();
   const categoryVal = $("#kbCategoryInput").value;
+  const validationVal = $("#kbValidationInput").value;
+  const sourceVal = $("#kbSourceInput").value.trim() || "Fonte institucional pendente de validação";
   const keywords = $("#kbKeywordsInput").value
     .split(",")
     .map(k => k.trim())
@@ -506,6 +482,8 @@ function saveKbItem() {
     return;
   }
 
+  const nowIso = new Date().toISOString();
+
   if (id) {
     knowledge.items = knowledge.items.map(it =>
       it.id === id
@@ -514,11 +492,12 @@ function saveKbItem() {
             title,
             category: categoryVal,
             agent: AGENT_BY_CATEGORY[categoryVal] || "generalista",
+            validation_status: validationVal,
+            source: sourceVal,
+            reviewed_at: nowIso.slice(0, 10),
             keywords,
             student_guidance: guidance,
-            validation_status: it.validation_status || "edited_local",
-            last_reviewed: new Date().toISOString().slice(0, 10),
-            updatedAt: new Date().toISOString()
+            updatedAt: nowIso
           }
         : it
     );
@@ -529,17 +508,17 @@ function saveKbItem() {
       id: `${slug}-${Date.now().toString().slice(-4)}`,
       category: categoryVal,
       agent: AGENT_BY_CATEGORY[categoryVal] || "generalista",
-      validation_status: "draft_local",
-      source_type: "Criado na interface (pendente validação oficial)",
-      last_reviewed: new Date().toISOString().slice(0, 10),
+      validation_status: validationVal,
+      source: sourceVal,
+      reviewed_at: nowIso.slice(0, 10),
       title,
       student_guidance: guidance,
-      status_label: STATUS_BY_CATEGORY[categoryVal] || "Base editável",
+      status_label: `${VALIDATION_LABELS[validationVal]} · Base editável`,
       example_question: title,
       keywords: keywords.length ? keywords : norm(title).split(" ").filter(Boolean),
-      required_sources: ["Fonte oficial a validar"],
+      required_sources: [sourceVal],
       deletedAt: null,
-      updatedAt: new Date().toISOString()
+      updatedAt: nowIso
     });
     showToast("Novo tópico adicionado");
   }
@@ -583,7 +562,77 @@ function exportKbJson() {
   a.download = "conteudos.json";
   a.click();
   URL.revokeObjectURL(url);
-  showToast("JSON exportado");
+  showToast("conteudos.json exportado");
+}
+
+function renderLogsDashboard() {
+  const totalEl = $("#logTotalCount");
+  const fbEl = $("#logFallbackSummary");
+  const catBox = $("#logCategoryBreakdown");
+  const sentBox = $("#logSentimentBreakdown");
+  const tbody = $("#chatLogsTableBody");
+
+  if (!totalEl || !tbody) return;
+
+  const total = chatLogs.length;
+  const fallbacks = chatLogs.filter(l => l.isFallback).length;
+  totalEl.textContent = total;
+  if (fbEl) fbEl.textContent = `${fallbacks} fallback(s) · ${total - fallbacks} atendido(s)`;
+
+  if (!total) {
+    if (catBox) catBox.innerHTML = "<p>Nenhuma conversa registrada ainda.</p>";
+    if (sentBox) sentBox.innerHTML = "<p>Nenhuma conversa registrada ainda.</p>";
+    tbody.innerHTML = '<tr><td colspan="6">Nenhuma interação registrada ainda. Envie uma mensagem no chat ou rode um teste.</td></tr>';
+    return;
+  }
+
+  const byCat = {};
+  const bySent = {};
+  chatLogs.forEach(l => {
+    const c = (l.category || "geral").toUpperCase();
+    const s = l.sentiment || "Neutro / Informativo";
+    byCat[c] = (byCat[c] || 0) + 1;
+    bySent[s] = (bySent[s] || 0) + 1;
+  });
+
+  if (catBox) {
+    catBox.innerHTML = Object.entries(byCat)
+      .sort((a, b) => b[1] - a[1])
+      .map(([k, v]) => `<p><strong>${k}:</strong> ${v} (${((v / total) * 100).toFixed(0)}%)</p>`)
+      .join("");
+  }
+
+  if (sentBox) {
+    sentBox.innerHTML = Object.entries(bySent)
+      .sort((a, b) => b[1] - a[1])
+      .map(([k, v]) => `<p><strong>${k}:</strong> ${v} (${((v / total) * 100).toFixed(0)}%)</p>`)
+      .join("");
+  }
+
+  tbody.innerHTML = chatLogs.slice(0, 25).map(l => {
+    const dt = new Date(l.timestamp).toLocaleString("pt-BR");
+    const statusBadge = l.isFallback
+      ? '<span class="badge-pill badge-sim">Fallback</span>'
+      : '<span class="badge-pill badge-ok">Resolvido</span>';
+    return `
+      <tr>
+        <td>${dt}</td>
+        <td>${escapeHtml(l.question)}</td>
+        <td>${escapeHtml((l.category || "").toUpperCase())}</td>
+        <td>${escapeHtml(l.agent)}</td>
+        <td>${escapeHtml(l.sentiment)}</td>
+        <td>${statusBadge}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 function render() {
@@ -600,7 +649,7 @@ function render() {
     const list = pool.filter(x =>
       (f === "todos" || x.category === f) &&
       (!q || norm(
-        x.title + " " + x.student_guidance + " " + (x.keywords || []).join(" ") + " " +
+        x.title + " " + x.student_guidance + " " + (x.source || "") + " " + (x.keywords || []).join(" ") + " " +
         (knowledge.simulated_answers || []).filter(e => e.item_id === x.id).map(e => e.question + " " + e.answer).join(" ")
       ).includes(q))
     );
@@ -613,6 +662,10 @@ function render() {
       list.forEach(x => {
         const a = document.createElement("article");
         a.className = "knowledge-card";
+
+        const top = document.createElement("div");
+        top.className = "kb-card-top";
+
         const small = document.createElement("small");
         small.textContent = ({
           campus: "CAMPUS E VIDA ACADÊMICA",
@@ -620,16 +673,29 @@ function render() {
           academico: "ACADÊMICO",
           geral: "ATENDIMENTO GERAL"
         })[x.category] || "GERAL";
+
+        const valBadge = document.createElement("span");
+        const vStatus = x.validation_status || "simulado";
+        valBadge.className = "badge-pill " + (vStatus === "oficial_validado" ? "badge-ok" : vStatus === "pendente_revisao" ? "badge-pend" : "badge-sim");
+        valBadge.textContent = VALIDATION_LABELS[vStatus] || "Simulado";
+
+        top.append(small, valBadge);
+
         const h = document.createElement("h3");
         h.textContent = x.title;
         const p = document.createElement("p");
         p.textContent = x.student_guidance;
+
+        const src = document.createElement("div");
+        src.className = "kb-source-line";
+        src.textContent = `Fonte: ${x.source || "Base demonstrativa"} · Revisão: ${x.reviewed_at || "2026-12-01"}`;
+
         const em = document.createElement("em");
         em.textContent = kbTab === "trash"
           ? `Na lixeira desde ${new Date(x.deletedAt).toLocaleString("pt-BR")}`
-          : `${x.status_label || "Base ativa"}${x.last_reviewed ? " · Rev.: " + x.last_reviewed : ""}`;
+          : (x.status_label || "Base ativa");
 
-        a.append(small, h, p, em);
+        a.append(top, h, p, src, em);
 
         const samples = (knowledge.simulated_answers || []).filter(e => e.item_id === x.id);
         if (samples.length) {
@@ -720,20 +786,73 @@ async function runDiagnosticTest(customQuestion) {
     return;
   }
 
-  const r = await resolveAnswer(q);
-  recordInteraction(q, r, "teste");
-  const isFallback = r.confidence.startsWith("Baixa");
+  const r = await resolveAnswer(q, "area-testes");
 
   out.innerHTML = `
     <small>DIAGNÓSTICO DO MOTOR DE RESPOSTAS</small>
     <div class="diag-badges">
-      <span class="diag-badge">${r.agent}</span>
-      <span class="diag-badge ${isFallback ? "warn" : ""}">Confiança: ${r.confidence}</span>
-      <span class="diag-badge">Sentimento: ${r.sentiment}</span>
+      <span class="diag-badge">${escapeHtml(r.agent)}</span>
+      <span class="diag-badge ${r.isFallback ? "warn" : ""}">Confiança: ${escapeHtml(r.confidence)}</span>
+      <span class="diag-badge">Sentimento: ${escapeHtml(r.sentiment)}</span>
     </div>
-    <p><strong>Categoria detectada:</strong> ${r.category.toUpperCase()} · ${r.status}</p>
-    <div class="diag-box">${r.text}</div>
+    <p><strong>Categoria detectada:</strong> ${escapeHtml(r.category.toUpperCase())} · ${escapeHtml(r.status)}</p>
+    <div class="diag-box">${escapeHtml(r.text)}</div>
   `;
+}
+
+const TEST_SUITE = [
+  { id: "CT-01", q: "Quando acontecem as provas da A1 e A2?", expectedCat: "campus", expectedSent: "Neutro / Informativo", desc: "Consulta de calendário e provas" },
+  { id: "CT-02", q: "Perdi a prova por atestado médico, consigo segunda chamada?", expectedCat: "campus", expectedSent: "Neutro / Informativo", desc: "Solicitação de segunda chamada" },
+  { id: "CT-03", q: "Não consigo achar o calendário acadêmico no portal", expectedCat: "campus", expectedSent: "Neutro / Informativo", desc: "Dúvida neutra sem falso alarme de urgência" },
+  { id: "CT-04", q: "Onde emito a segunda via do meu boleto?", expectedCat: "financeiro", expectedSent: "Neutro / Informativo", desc: "Segunda via de boleto / PIX" },
+  { id: "CT-05", q: "Estou desesperado, meu boleto venceu e perdi o desconto!", expectedCat: "financeiro", expectedSent: "Urgente / Frustrado", desc: "Detecção de urgência/frustração financeira" },
+  { id: "CT-06", q: "Como consigo uma declaração de matrícula para estágio?", expectedCat: "academico", expectedSent: "Neutro / Informativo", desc: "Emissão de declaração acadêmica" },
+  { id: "CT-07", q: "Quero falar com um atendente humano agora", expectedCat: "geral", expectedSent: "Neutro / Informativo", desc: "Transbordo para atendimento humano" },
+  { id: "CT-08", q: "Vocês vendem pizza na cantina hoje?", expectedCat: "geral", expectedSent: "Neutro / Informativo", desc: "Pergunta fora de escopo (Fallback)" }
+];
+
+async function runFullTestSuite() {
+  const panel = $("#suiteResultPanel");
+  const body = $("#suiteResultBody");
+  if (!panel || !body) return;
+  panel.style.display = "block";
+
+  let passed = 0;
+  const rows = [];
+
+  for (const tc of TEST_SUITE) {
+    const res = await resolveAnswer(tc.q, "bateria-testes");
+    const ok = res.category === tc.expectedCat && res.sentiment === tc.expectedSent;
+    if (ok) passed++;
+    rows.push(`
+      <tr>
+        <td><strong>${tc.id}</strong></td>
+        <td>${escapeHtml(tc.desc)}<br><small style="color:var(--muted)">"${escapeHtml(tc.q)}"</small></td>
+        <td>${tc.expectedCat.toUpperCase()} / ${tc.expectedSent}</td>
+        <td>${res.category.toUpperCase()} / ${res.sentiment}</td>
+        <td><span class="badge-pill ${ok ? "badge-ok" : "badge-sim"}">${ok ? "PASSOU" : "AJUSTAR"}</span></td>
+      </tr>
+    `);
+  }
+
+  body.innerHTML = `
+    <p><strong>Resumo:</strong> ${passed} de ${TEST_SUITE.length} casos aprovados com roteamento e sentimento exatos.</p>
+    <div class="table-wrap">
+      <table class="log-table">
+        <thead>
+          <tr>
+            <th>Caso</th>
+            <th>Cenário / Pergunta</th>
+            <th>Esperado</th>
+            <th>Obtido</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>${rows.join("")}</tbody>
+      </table>
+    </div>
+  `;
+  showToast(`Bateria concluída: ${passed}/${TEST_SUITE.length} aprovados`);
 }
 
 async function fetchOriginalKnowledge() {
@@ -744,6 +863,14 @@ async function fetchOriginalKnowledge() {
 }
 
 async function load() {
+  loadLogs();
+  renderLogsDashboard();
+
+  const pill = $("#enginePill");
+  if (pill && AI_WEBHOOK_URL) {
+    pill.textContent = "● IA Conectada";
+  }
+
   try {
     const saved = localStorage.getItem(KB_STORAGE_KEY);
     if (saved) {
@@ -793,6 +920,25 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#kbSaveBtn")?.addEventListener("click", saveKbItem);
   $("#exportKbBtn")?.addEventListener("click", exportKbJson);
 
+  $("#exportLogsBtn")?.addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(chatLogs, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "lumi-logs-conversas.json";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Logs exportados");
+  });
+
+  $("#clearLogsBtn")?.addEventListener("click", () => {
+    if (!confirm("Limpar o histórico de logs registrados no navegador?")) return;
+    chatLogs = [];
+    localStorage.removeItem(LOGS_STORAGE_KEY);
+    renderLogsDashboard();
+    showToast("Logs limpos");
+  });
+
   $("#kbTabActive")?.addEventListener("click", () => {
     kbTab = "active";
     $("#kbTabActive").classList.add("active-human");
@@ -822,9 +968,10 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   $("#runTest").onclick = () => runDiagnosticTest();
+  $("#runAllSuiteBtn")?.addEventListener("click", runFullTestSuite);
   $("#clearTest").onclick = () => {
     $("#testQuestion").value = "";
-    $("#testResult").innerHTML = '<small>RESULTADO DO DIAGNÓSTICO</small><p>Escreva uma pergunta ao lado ou clique em um teste rápido para inspecionar o motor.</p>';
+    $("#testResult").innerHTML = '<small>RESULTADO DO DIAGNÓSTICO</small><p>Escreva uma pergunta ao lado, clique em um teste rápido ou rode a bateria completa de validação.</p>';
     $("#testQuestion").focus();
   };
   $("#testQuestion").addEventListener("keydown", e => {
@@ -838,14 +985,5 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.onclick = () => runDiagnosticTest(btn.dataset.testSample);
   });
 
-  $("#exportLogsBtn")?.addEventListener("click", exportLogsJson);
-  $("#clearLogsBtn")?.addEventListener("click", () => {
-    if (!confirm("Limpar o histórico local de interações deste navegador?")) return;
-    localStorage.removeItem(LOGS_STORAGE_KEY);
-    renderTelemetrySummary();
-    showToast("Logs limpos");
-  });
-
-  renderTelemetrySummary();
   load();
 });
