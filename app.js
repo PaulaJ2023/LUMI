@@ -11,6 +11,7 @@ const titles = {
 // Quando conectar ao n8n ou backend de IA, cole a URL do endpoint aqui (ex.: "https://seu-n8n.app/webhook/lumi-chat")
 const AI_WEBHOOK_URL = "";
 const KB_STORAGE_KEY = "lumi_conteudos_v1";
+const LOGS_STORAGE_KEY = "lumi_logs_v1";
 
 let knowledge = { items: [], simulated_answers: [] };
 let humanMode = false;
@@ -82,7 +83,7 @@ function tokenize(text) {
 
 function detectSentiment(q) {
   const s = norm(q);
-  if (/desesper|urgente|perdi|raiva|absurdo|problema|nao consigo|erro|reclam|atrasad|vencid|reprov/.test(s)) {
+  if (/desesper|urgente|perdi|raiva|absurdo|reclam|atrasad|vencid|venceu|reprov|multa|juros/.test(s)) {
     return "Urgente / Frustrado";
   }
   if (/obrigad|valeu|otimo|legal|perfeito|bom dia|boa tarde|boa noite|ola|oi/.test(s)) {
@@ -131,6 +132,92 @@ function trashedItems() {
 
 function syncKbStorage() {
   try { localStorage.setItem(KB_STORAGE_KEY, JSON.stringify(knowledge)); } catch (e) {}
+}
+
+function loadLogs() {
+  try {
+    return JSON.parse(localStorage.getItem(LOGS_STORAGE_KEY) || "[]");
+  } catch (e) {
+    return [];
+  }
+}
+
+function recordInteraction(question, result, origin = "chat") {
+  const logs = loadLogs();
+  const isFallback = String(result.confidence || "").startsWith("Baixa");
+  logs.unshift({
+    id: "log-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+    timestamp: new Date().toISOString(),
+    origin,
+    question,
+    category: result.category || "geral",
+    agent: result.agent || AGENT_NAMES.geral,
+    sentiment: result.sentiment || "Neutro / Informativo",
+    confidence: result.confidence || "N/A",
+    isFallback,
+    triggerHuman: Boolean(result.triggerHuman)
+  });
+  try {
+    localStorage.setItem(LOGS_STORAGE_KEY, JSON.stringify(logs.slice(0, 200)));
+  } catch (e) {}
+  renderTelemetrySummary();
+}
+
+function renderTelemetrySummary() {
+  const targets = [$("#telemetrySummary"), $("#panelTelemetrySummary")].filter(Boolean);
+  if (!targets.length) return;
+  const logs = loadLogs();
+
+  if (!logs.length) {
+    targets.forEach(box => {
+      box.innerHTML = "<p>Nenhuma interação registrada neste navegador ainda. Faça perguntas no chat ou rode testes na Área de testes.</p>";
+    });
+    return;
+  }
+
+  const byCat = { campus: 0, financeiro: 0, academico: 0, geral: 0 };
+  const bySent = {};
+  let fallbacks = 0;
+
+  logs.forEach(item => {
+    byCat[item.category] = (byCat[item.category] || 0) + 1;
+    bySent[item.sentiment] = (bySent[item.sentiment] || 0) + 1;
+    if (item.isFallback) fallbacks++;
+  });
+
+  const sentText = Object.entries(bySent)
+    .map(([k, v]) => `${k}: ${v}`)
+    .join(" · ");
+
+  const recentRows = logs.slice(0, 5).map(l => {
+    const dt = new Date(l.timestamp).toLocaleString("pt-BR", {
+      day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
+    });
+    return `<li><strong>[${dt} · ${l.origin.toUpperCase()}]</strong> "${l.question}" → <em>${l.category.toUpperCase()}</em> · ${l.sentiment} (${l.confidence})</li>`;
+  }).join("");
+
+  const html = `
+    <p><strong>Total registrado:</strong> ${logs.length} interações · <strong>Fallbacks:</strong> ${fallbacks}</p>
+    <p><strong>Por assunto:</strong> Campus (${byCat.campus}), Financeiro (${byCat.financeiro}), Acadêmico (${byCat.academico}), Geral (${byCat.geral})</p>
+    <p><strong>Sentimentos detectados:</strong> ${sentText}</p>
+    <ul style="margin:10px 0 0;padding-left:18px;font-size:11px;color:var(--muted);line-height:1.7;">${recentRows}</ul>
+  `;
+
+  targets.forEach(box => {
+    box.innerHTML = html;
+  });
+}
+
+function exportLogsJson() {
+  const logs = loadLogs();
+  const blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), total: logs.length, logs }, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "lumi-logs-interacoes.json";
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("Logs exportados");
 }
 
 function answerLocal(q) {
@@ -367,6 +454,8 @@ async function ask(q) {
   }
 
   const r = await resolveAnswer(q);
+  recordInteraction(q, r, "chat");
+
   setTimeout(() => {
     if (r.triggerHuman) {
       add(r.text, "bot", r.agent);
@@ -427,6 +516,8 @@ function saveKbItem() {
             agent: AGENT_BY_CATEGORY[categoryVal] || "generalista",
             keywords,
             student_guidance: guidance,
+            validation_status: it.validation_status || "edited_local",
+            last_reviewed: new Date().toISOString().slice(0, 10),
             updatedAt: new Date().toISOString()
           }
         : it
@@ -438,6 +529,9 @@ function saveKbItem() {
       id: `${slug}-${Date.now().toString().slice(-4)}`,
       category: categoryVal,
       agent: AGENT_BY_CATEGORY[categoryVal] || "generalista",
+      validation_status: "draft_local",
+      source_type: "Criado na interface (pendente validação oficial)",
+      last_reviewed: new Date().toISOString().slice(0, 10),
       title,
       student_guidance: guidance,
       status_label: STATUS_BY_CATEGORY[categoryVal] || "Base editável",
@@ -533,7 +627,7 @@ function render() {
         const em = document.createElement("em");
         em.textContent = kbTab === "trash"
           ? `Na lixeira desde ${new Date(x.deletedAt).toLocaleString("pt-BR")}`
-          : (x.status_label || "Base ativa");
+          : `${x.status_label || "Base ativa"}${x.last_reviewed ? " · Rev.: " + x.last_reviewed : ""}`;
 
         a.append(small, h, p, em);
 
@@ -627,6 +721,7 @@ async function runDiagnosticTest(customQuestion) {
   }
 
   const r = await resolveAnswer(q);
+  recordInteraction(q, r, "teste");
   const isFallback = r.confidence.startsWith("Baixa");
 
   out.innerHTML = `
@@ -743,5 +838,14 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.onclick = () => runDiagnosticTest(btn.dataset.testSample);
   });
 
+  $("#exportLogsBtn")?.addEventListener("click", exportLogsJson);
+  $("#clearLogsBtn")?.addEventListener("click", () => {
+    if (!confirm("Limpar o histórico local de interações deste navegador?")) return;
+    localStorage.removeItem(LOGS_STORAGE_KEY);
+    renderTelemetrySummary();
+    showToast("Logs limpos");
+  });
+
+  renderTelemetrySummary();
   load();
 });
