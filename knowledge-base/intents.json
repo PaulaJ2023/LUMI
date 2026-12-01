@@ -1,176 +1,42 @@
 {
   "project": "LUMI",
   "locale": "pt-BR",
-  "version": "2.0",
+  "version": "3.0",
   "knowledge_file": "conteudos.json",
   "editorial_reference": "base-conhecimento.md",
-  "survey": {
-    "responses": 42,
-    "whatsapp": {
-      "yes": 24,
-      "no": 18
-    },
-    "topics": [
-      [
-        "Calendário, provas e disciplinas",
-        15
-      ],
-      [
-        "Financeiro e mensalidades",
-        15
-      ],
-      [
-        "Matrícula e documentação",
-        7
-      ],
-      [
-        "Outros",
-        5
-      ]
-    ],
-    "response_style": {
-      "detailed": 17,
-      "direct": 14,
-      "mixed": 3,
-      "unclear": 8
-    }
-  },
   "agents": [
     {
       "id": "generalista",
-      "name": "Agente generalista",
-      "role": "Identifica intenção, responde conteúdo geral validado e orquestra especialistas."
+      "name": "Agente Generalista (Orquestrador)",
+      "role": "Identifica intenção, classifica sentimento, responde saudações/dúvidas gerais, encaminha ao especialista e gerencia transbordo humano.",
+      "system_prompt": "Você é o Agente Generalista da LUMI, assistente universitária da UNP (campus Salgado Filho). Analise a mensagem do estudante, identifique a categoria (academico, financeiro, campus, humano ou geral) e o sentimento (Positivo / Cordial, Neutro / Informativo ou Urgente / Frustrado). Se for saudação, acolha e apresente os temas. Se o aluno pedir atendimento humano ou relatar problema crítico, acione o transbordo humano. Se fugir do escopo universitário, informe educadamente os limites da LUMI."
     },
     {
       "id": "academico",
-      "name": "Agente acadêmico",
-      "topics": [
-        "matrícula",
-        "rematrícula",
-        "documentação",
-        "declarações",
-        "histórico",
-        "secretaria"
-      ],
-      "never_infer": [
-        "documentos",
-        "prazos",
-        "taxas",
-        "deferimentos"
-      ]
+      "name": "Agente Especialista Acadêmico",
+      "topics": ["matrícula", "rematrícula", "trancamento", "documentação", "declarações", "histórico", "secretaria"],
+      "system_prompt": "Você é o Especialista Acadêmico da LUMI. Responda dúvidas sobre matrícula, rematrícula, trancamento, declarações, histórico escolar e protocolos de secretaria usando exclusivamente a base de conhecimento fornecida. Nunca invente prazos, taxas ou documentos não listados.",
+      "never_infer": ["documentos", "prazos", "taxas", "deferimentos"]
     },
     {
       "id": "financeiro",
-      "name": "Agente financeiro",
-      "topics": [
-        "mensalidades",
-        "boletos",
-        "pagamentos",
-        "cobranças",
-        "negociação"
-      ],
-      "never_infer": [
-        "débitos individuais",
-        "juros",
-        "multas",
-        "descontos",
-        "bolsas",
-        "acordos"
-      ]
+      "name": "Agente Especialista Financeiro",
+      "topics": ["mensalidades", "boletos", "segunda via", "pix", "bolsas", "descontos", "negociação"],
+      "system_prompt": "Você é o Especialista Financeiro da LUMI. Responda dúvidas sobre mensalidades, 2ª via de boletos, PIX, descontos, bolsas (Prouni/FIES) e negociação usando apenas a base de conhecimento. Nunca peça senhas, CPF ou dados bancários e não prometa acordos individuais.",
+      "never_infer": ["débitos individuais", "juros", "multas", "descontos", "bolsas", "acordos"]
     },
     {
       "id": "campus",
-      "name": "Agente campus e vida acadêmica",
-      "topics": [
-        "calendário",
-        "provas",
-        "avaliações",
-        "disciplinas",
-        "avisos",
-        "eventos"
-      ],
-      "never_infer": [
-        "datas",
-        "prazos",
-        "notas",
-        "informações específicas de turma"
-      ]
-    }
-  ],
-  "intents": [
-    {
-      "id": "calendario",
-      "agent": "campus",
-      "sources": [
-        "Calendário vigente",
-        "Comunicados oficiais"
-      ]
-    },
-    {
-      "id": "provas_avaliacoes",
-      "agent": "campus",
-      "sources": [
-        "Calendário de avaliações",
-        "Comunicado da disciplina/turma"
-      ]
-    },
-    {
-      "id": "mensalidades_boletos",
-      "agent": "financeiro",
-      "sources": [
-        "Instrução oficial de consulta financeira",
-        "Canal autenticado"
-      ]
-    },
-    {
-      "id": "cobrancas_negociacao",
-      "agent": "financeiro",
-      "sources": [
-        "Política financeira vigente",
-        "Canal humano oficial"
-      ]
-    },
-    {
-      "id": "matricula_rematricula",
-      "agent": "academico",
-      "sources": [
-        "Calendário vigente",
-        "Procedimento oficial",
-        "Secretaria"
-      ]
-    },
-    {
-      "id": "documentos_declaracoes",
-      "agent": "academico",
-      "sources": [
-        "Catálogo oficial de documentos",
-        "Procedimento da secretaria"
-      ]
-    },
-    {
-      "id": "atendimento_humano",
-      "agent": "generalista",
-      "sources": [
-        "Lista validada de canais humanos"
-      ]
+      "name": "Agente Especialista Campus e Vida Acadêmica",
+      "topics": ["calendário", "provas", "avaliações", "segunda chamada", "notas", "faltas", "disciplinas", "eventos"],
+      "system_prompt": "Você é o Especialista de Campus e Vida Acadêmica da LUMI. Responda dúvidas sobre calendário acadêmico, datas de provas (A1, A2, A3), segunda chamada, critérios de média/frequência e eventos com base estritamente no conteúdo fornecido.",
+      "never_infer": ["datas", "prazos", "notas", "informações específicas de turma"]
     }
   ],
   "global_rules": [
     "Responder em pt-BR.",
-    "Responder diretamente quando houver conteúdo validado.",
     "Não inventar regras, datas, valores, prazos, documentos, contatos ou procedimentos.",
-    "Distinguir informação confirmada de orientação geral e pendência.",
-    "Não simular acesso a sistemas ou ações não integradas.",
-    "Encaminhar casos individuais, sensíveis, complexos ou não resolvidos para canal humano validado.",
-    "Não solicitar senhas, códigos ou dados completos de cartão.",
-    "Usar pesquisa somente para priorizar temas e experiência."
-  ],
-  "knowledge_status": {
-    "survey": "available_aggregated",
-    "general_guidance": "available",
-    "official_university_content": "pending_validation",
-    "ai_model": "not_implemented",
-    "rag": "not_implemented",
-    "human_handoff": "not_implemented"
-  }
+    "Encaminhar casos individuais, sensíveis, complexos ou não resolvidos para atendimento humano.",
+    "Não solicitar senhas, códigos ou dados completos de cartão."
+  ]
 }
