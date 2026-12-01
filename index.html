@@ -118,7 +118,7 @@
       </section>
 
       <section class="page" id="painel">
-        <div class="intro"><small>VISÃO DE PROJETO</small><h2>Painel da pesquisa</h2><p>Indicadores agregados da pesquisa de campo com 42 alunos.</p></div>
+        <div class="intro"><small>VISÃO DE PROJETO</small><h2>Painel da pesquisa e uso</h2><p>Indicadores agregados da pesquisa de campo com 42 alunos e telemetria local das interações.</p></div>
         <div class="metrics">
           <article><small>Participantes</small><b>42</b><p>Respostas na planilha</p></article>
           <article><small>Interesse no WhatsApp</small><b>57,1%</b><p>24 sim · 18 não</p></article>
@@ -146,6 +146,10 @@
             <p><b>Flexibilidade</b><br>17 preferiram explicações detalhadas, 14 respostas rápidas/diretas, 3 misto/dependente e 8 sem preferência clara.</p>
             <p><b>Atendimento humano</b><br>Não prender o estudante em respostas automáticas quando o caso exige uma pessoa.</p>
           </div>
+        </article>
+        <article class="panel">
+          <small>TELEMETRIA DO PROTÓTIPO</small><h3>Conversas e testes registrados neste navegador</h3>
+          <div id="panelTelemetrySummary"><p>Carregando métricas locais...</p></div>
         </article>
       </section>
 
@@ -246,6 +250,19 @@
             <button type="button" class="check-btn" data-test-sample="Preciso falar com uma pessoa de verdade">✓ Pedido de transferência para atendimento humano</button>
             <button type="button" class="check-btn" data-test-sample="Qual o resultado do jogo de ontem?">✓ Pergunta fora do escopo universitário (Fallback)</button>
           </div>
+        </article>
+        <article class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <small>ACOMPANHAMENTO LOCAL</small>
+              <h3 style="margin-bottom:4px;">Histórico de interações e sentimentos</h3>
+            </div>
+            <div class="test-actions">
+              <button type="button" class="btn-outline" id="exportLogsBtn">Exportar logs JSON</button>
+              <button type="button" class="btn-outline" id="clearLogsBtn">Limpar logs</button>
+            </div>
+          </div>
+          <div id="telemetrySummary"><p>Carregando resumo...</p></div>
         </article>
       </section>
 
