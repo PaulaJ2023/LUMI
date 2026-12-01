@@ -10,10 +10,12 @@ const titles = {
 
 // Quando conectar ao n8n ou backend de IA, cole a URL do endpoint aqui (ex.: "https://seu-n8n.app/webhook/lumi-chat")
 const AI_WEBHOOK_URL = "";
+const KB_STORAGE_KEY = "lumi_conteudos_v1";
 
 let knowledge = { items: [], simulated_answers: [] };
 let humanMode = false;
 let humanStep = 0;
+let kbTab = "active";
 
 const $ = s => document.querySelector(s);
 const all = s => Array.from(document.querySelectorAll(s));
@@ -105,11 +107,38 @@ const AGENT_NAMES = {
   geral: "Agente Generalista · Orquestrador"
 };
 
+const AGENT_BY_CATEGORY = {
+  campus: "campus",
+  financeiro: "financeiro",
+  academico: "academico",
+  geral: "generalista"
+};
+
+const STATUS_BY_CATEGORY = {
+  campus: "Especialista Campus · Base editável",
+  financeiro: "Especialista Financeiro · Base editável",
+  academico: "Especialista Acadêmico · Base editável",
+  geral: "Orquestrador · Base editável"
+};
+
+function activeItems() {
+  return (knowledge.items || []).filter(i => !i.deletedAt);
+}
+
+function trashedItems() {
+  return (knowledge.items || []).filter(i => Boolean(i.deletedAt));
+}
+
+function syncKbStorage() {
+  try { localStorage.setItem(KB_STORAGE_KEY, JSON.stringify(knowledge)); } catch (e) {}
+}
+
 function answerLocal(q) {
   const s = norm(q);
   const c = category(q);
   const sentiment = detectSentiment(q);
   const agentName = AGENT_NAMES[c];
+  const currentActive = activeItems();
 
   if (/^(oi|ola|opa|e ai|bom dia|boa tarde|boa noite|tudo bem|td bem)$/.test(s)) {
     return {
@@ -139,9 +168,10 @@ function answerLocal(q) {
   let bestScore = 0;
 
   (knowledge.simulated_answers || []).forEach(sample => {
-    const owner = knowledge.items.find(i => i.id === sample.item_id);
+    const owner = currentActive.find(i => i.id === sample.item_id);
+    if (!owner) return;
     let score = 0;
-    if (owner && owner.category === c) score += 2;
+    if (owner.category === c) score += 2;
     (sample.triggers || []).forEach(t => {
       const nt = norm(t);
       if (s.includes(nt)) {
@@ -172,7 +202,7 @@ function answerLocal(q) {
     };
   }
 
-  const item = knowledge.items.find(
+  const item = currentActive.find(
     x => x.category === c && (x.keywords || []).some(k => qTokens.includes(stem(norm(k))) || s.includes(norm(k)))
   );
   if (item && c !== "geral") {
@@ -347,64 +377,226 @@ async function ask(q) {
   }, 200);
 }
 
+function updateKbCounters() {
+  const a = $("#kbActiveCount");
+  const t = $("#kbTrashCount");
+  if (a) a.textContent = activeItems().length;
+  if (t) t.textContent = trashedItems().length;
+}
+
+function openKbForm(item = null) {
+  const panel = $("#kbFormPanel");
+  if (!panel) return;
+  panel.style.display = "block";
+  $("#kbFormTitle").textContent = item ? "Editar tópico" : "Novo tópico";
+  $("#kbEditId").value = item ? item.id : "";
+  $("#kbTitleInput").value = item ? item.title : "";
+  $("#kbCategoryInput").value = item ? item.category : "campus";
+  $("#kbKeywordsInput").value = item ? (item.keywords || []).join(", ") : "";
+  $("#kbGuidanceInput").value = item ? item.student_guidance : "";
+  $("#kbTitleInput").focus();
+}
+
+function closeKbForm() {
+  const panel = $("#kbFormPanel");
+  if (panel) panel.style.display = "none";
+}
+
+function saveKbItem() {
+  const id = $("#kbEditId").value.trim();
+  const title = $("#kbTitleInput").value.trim();
+  const categoryVal = $("#kbCategoryInput").value;
+  const keywords = $("#kbKeywordsInput").value
+    .split(",")
+    .map(k => k.trim())
+    .filter(Boolean);
+  const guidance = $("#kbGuidanceInput").value.trim();
+
+  if (!title || !guidance) {
+    showToast("Preencha o título e a orientação.");
+    return;
+  }
+
+  if (id) {
+    knowledge.items = knowledge.items.map(it =>
+      it.id === id
+        ? {
+            ...it,
+            title,
+            category: categoryVal,
+            agent: AGENT_BY_CATEGORY[categoryVal] || "generalista",
+            keywords,
+            student_guidance: guidance,
+            updatedAt: new Date().toISOString()
+          }
+        : it
+    );
+    showToast("Tópico atualizado");
+  } else {
+    const slug = norm(title).replace(/\s+/g, "-").slice(0, 24) || "topico";
+    knowledge.items.unshift({
+      id: `${slug}-${Date.now().toString().slice(-4)}`,
+      category: categoryVal,
+      agent: AGENT_BY_CATEGORY[categoryVal] || "generalista",
+      title,
+      student_guidance: guidance,
+      status_label: STATUS_BY_CATEGORY[categoryVal] || "Base editável",
+      example_question: title,
+      keywords: keywords.length ? keywords : norm(title).split(" ").filter(Boolean),
+      required_sources: ["Fonte oficial a validar"],
+      deletedAt: null,
+      updatedAt: new Date().toISOString()
+    });
+    showToast("Novo tópico adicionado");
+  }
+
+  syncKbStorage();
+  closeKbForm();
+  render();
+}
+
+function moveKbToTrash(id) {
+  knowledge.items = knowledge.items.map(it =>
+    it.id === id ? { ...it, deletedAt: new Date().toISOString() } : it
+  );
+  syncKbStorage();
+  render();
+  showToast("Movido para a lixeira");
+}
+
+function restoreKbFromTrash(id) {
+  knowledge.items = knowledge.items.map(it =>
+    it.id === id ? { ...it, deletedAt: null, updatedAt: new Date().toISOString() } : it
+  );
+  syncKbStorage();
+  render();
+  showToast("Tópico restaurado");
+}
+
+function deleteKbForever(id) {
+  if (!confirm("Excluir este tópico permanentemente?")) return;
+  knowledge.items = knowledge.items.filter(it => it.id !== id);
+  syncKbStorage();
+  render();
+  showToast("Excluído permanentemente");
+}
+
+function exportKbJson() {
+  const blob = new Blob([JSON.stringify(knowledge, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "conteudos.json";
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("JSON exportado");
+}
+
 function render() {
+  updateKbCounters();
+  const currentActive = activeItems();
   const root = $("#knowledgeCards");
+
   if (root) {
     root.innerHTML = "";
-    const q = norm($("#searchKnowledge").value);
-    const f = $("#filterKnowledge").value;
-    const list = knowledge.items.filter(x =>
+    const q = norm($("#searchKnowledge")?.value || "");
+    const f = $("#filterKnowledge")?.value || "todos";
+    const pool = kbTab === "active" ? currentActive : trashedItems();
+
+    const list = pool.filter(x =>
       (f === "todos" || x.category === f) &&
       (!q || norm(
         x.title + " " + x.student_guidance + " " + (x.keywords || []).join(" ") + " " +
         (knowledge.simulated_answers || []).filter(e => e.item_id === x.id).map(e => e.question + " " + e.answer).join(" ")
       ).includes(q))
     );
-    $("#knowledgeCount").textContent = list.length;
 
-    list.forEach(x => {
-      const a = document.createElement("article");
-      a.className = "knowledge-card";
-      const small = document.createElement("small");
-      small.textContent = ({
-        campus: "CAMPUS E VIDA ACADÊMICA",
-        financeiro: "FINANCEIRO",
-        academico: "ACADÊMICO",
-        geral: "ATENDIMENTO GERAL"
-      })[x.category] || "GERAL";
-      const h = document.createElement("h3");
-      h.textContent = x.title;
-      const p = document.createElement("p");
-      p.textContent = x.student_guidance;
-      const em = document.createElement("em");
-      em.textContent = x.status_label;
-      a.append(small, h, p, em);
+    if ($("#knowledgeCount")) $("#knowledgeCount").textContent = list.length;
 
-      const samples = (knowledge.simulated_answers || []).filter(e => e.item_id === x.id);
-      if (samples.length) {
-        const d = document.createElement("details");
-        const summary = document.createElement("summary");
-        d.className = "simulated-examples";
-        summary.textContent = "Exemplos de respostas simuladas (" + samples.length + ")";
-        d.append(summary);
-        samples.forEach(e => {
-          const question = document.createElement("p");
-          const response = document.createElement("p");
-          question.className = "sample-question";
-          question.textContent = "Pergunta: " + e.question;
-          response.textContent = "Resposta: " + e.answer;
-          d.append(question, response);
-        });
-        a.append(d);
-      }
-      root.append(a);
-    });
+    if (!list.length) {
+      root.innerHTML = `<p>${kbTab === "active" ? "Nenhum tópico encontrado." : "A lixeira está vazia."}</p>`;
+    } else {
+      list.forEach(x => {
+        const a = document.createElement("article");
+        a.className = "knowledge-card";
+        const small = document.createElement("small");
+        small.textContent = ({
+          campus: "CAMPUS E VIDA ACADÊMICA",
+          financeiro: "FINANCEIRO",
+          academico: "ACADÊMICO",
+          geral: "ATENDIMENTO GERAL"
+        })[x.category] || "GERAL";
+        const h = document.createElement("h3");
+        h.textContent = x.title;
+        const p = document.createElement("p");
+        p.textContent = x.student_guidance;
+        const em = document.createElement("em");
+        em.textContent = kbTab === "trash"
+          ? `Na lixeira desde ${new Date(x.deletedAt).toLocaleString("pt-BR")}`
+          : (x.status_label || "Base ativa");
+
+        a.append(small, h, p, em);
+
+        const samples = (knowledge.simulated_answers || []).filter(e => e.item_id === x.id);
+        if (samples.length) {
+          const d = document.createElement("details");
+          const summary = document.createElement("summary");
+          d.className = "simulated-examples";
+          summary.textContent = "Exemplos de respostas simuladas (" + samples.length + ")";
+          d.append(summary);
+          samples.forEach(e => {
+            const question = document.createElement("p");
+            const response = document.createElement("p");
+            question.className = "sample-question";
+            question.textContent = "Pergunta: " + e.question;
+            response.textContent = "Resposta: " + e.answer;
+            d.append(question, response);
+          });
+          a.append(d);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "kb-card-actions";
+        if (kbTab === "active") {
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn-outline";
+          editBtn.textContent = "Editar";
+          editBtn.onclick = () => openKbForm(x);
+
+          const trashBtn = document.createElement("button");
+          trashBtn.type = "button";
+          trashBtn.className = "btn-outline";
+          trashBtn.textContent = "Lixeira";
+          trashBtn.onclick = () => moveKbToTrash(x.id);
+
+          actions.append(editBtn, trashBtn);
+        } else {
+          const restoreBtn = document.createElement("button");
+          restoreBtn.type = "button";
+          restoreBtn.className = "primary";
+          restoreBtn.textContent = "Restaurar";
+          restoreBtn.onclick = () => restoreKbFromTrash(x.id);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-outline";
+          delBtn.textContent = "Apagar de vez";
+          delBtn.onclick = () => deleteKbForever(x.id);
+
+          actions.append(restoreBtn, delBtn);
+        }
+        a.append(actions);
+
+        root.append(a);
+      });
+    }
   }
 
   const services = $("#serviceCards");
   if (services) {
     services.innerHTML = "";
-    knowledge.items.forEach((x, i) => {
+    currentActive.forEach((x, i) => {
       const a = document.createElement("article");
       const n = document.createElement("span");
       const h = document.createElement("h3");
@@ -449,12 +641,25 @@ async function runDiagnosticTest(customQuestion) {
   `;
 }
 
+async function fetchOriginalKnowledge() {
+  const r = await fetch("knowledge-base/conteudos.json");
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  knowledge = await r.json();
+  render();
+}
+
 async function load() {
   try {
-    const r = await fetch("knowledge-base/conteudos.json");
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    knowledge = await r.json();
-    render();
+    const saved = localStorage.getItem(KB_STORAGE_KEY);
+    if (saved) {
+      knowledge = JSON.parse(saved);
+      render();
+      return;
+    }
+  } catch (e) {}
+
+  try {
+    await fetchOriginalKnowledge();
   } catch (e) {
     $("#knowledgeCards").innerHTML =
       "<p>Não foi possível carregar <code>knowledge-base/conteudos.json</code>. Inicie o servidor local com <code>python -m http.server 8000</code> e acesse <code>http://localhost:8000</code>.</p>";
@@ -487,6 +692,39 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("#searchKnowledge").oninput = render;
   $("#filterKnowledge").onchange = render;
+
+  $("#newKbBtn")?.addEventListener("click", () => openKbForm(null));
+  $("#kbCancelBtn")?.addEventListener("click", closeKbForm);
+  $("#kbSaveBtn")?.addEventListener("click", saveKbItem);
+  $("#exportKbBtn")?.addEventListener("click", exportKbJson);
+
+  $("#kbTabActive")?.addEventListener("click", () => {
+    kbTab = "active";
+    $("#kbTabActive").classList.add("active-human");
+    $("#kbTabTrash").classList.remove("active-human");
+    closeKbForm();
+    render();
+  });
+
+  $("#kbTabTrash")?.addEventListener("click", () => {
+    kbTab = "trash";
+    $("#kbTabTrash").classList.add("active-human");
+    $("#kbTabActive").classList.remove("active-human");
+    closeKbForm();
+    render();
+  });
+
+  $("#kbResetBtn")?.addEventListener("click", async () => {
+    if (!confirm("Descartar alterações locais e recarregar o conteudos.json original?")) return;
+    localStorage.removeItem(KB_STORAGE_KEY);
+    closeKbForm();
+    try {
+      await fetchOriginalKnowledge();
+      showToast("Base restaurada ao padrão");
+    } catch (e) {
+      showToast("Erro ao recarregar JSON original");
+    }
+  });
 
   $("#runTest").onclick = () => runDiagnosticTest();
   $("#clearTest").onclick = () => {
