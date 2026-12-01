@@ -2,7 +2,7 @@
 const SUPABASE_URL = 'https://utpxzmvzrnogyaynypdo.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_SIx9hjqK6JcQyjW6k8qSSw_JRAdA1fg';
 
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const titles = {
   inicio: "Bem-vindo à LUMI",
@@ -863,7 +863,7 @@ async function runFullTestSuite() {
 
 // Carrega os tópicos diretamente da tabela 'topics' no Supabase
 async function fetchOriginalKnowledge() {
-  let { data: topics, error } = await supabase
+  let { data: topics, error } = await supabaseClient
     .from('topics')
     .select('*');
   
