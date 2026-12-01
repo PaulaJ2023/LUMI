@@ -7,7 +7,6 @@ Projeto de extensão desenvolvido para a disciplina **CyberCode IA (Projeto de E
 ## Equipe e Repositório
 - **Paula Jordania do Nascimento de Lima** — Curso: Ciência da Computação — UNP Campus Salgado Filho — Turno: Manhã
 - **Maria Eduarda Rodrigues Gonçalves** — Curso: ADS — UNP Campus Salgado Filho — Turno: Manhã
-- **Repositório:** [https://github.com/PaulaJ2023/LUMI.git](https://github.com/PaulaJ2023/LUMI.git)
 
 ## Estrutura do projeto
 - `index.html` — interface web (início, chat híbrido, assuntos, painel da pesquisa e logs em tempo real, arquitetura de agentes, gestão da base de conhecimento e área de testes).
