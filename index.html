@@ -41,7 +41,7 @@
         <h1 id="pageTitle">Bem-vindo à LUMI</h1>
       </div>
       <div class="actions">
-        <span class="pill">● Protótipo</span>
+        <span class="pill" id="enginePill">● Protótipo Web</span>
         <div class="themes">
           <button id="light" aria-pressed="false">Claro</button>
           <button id="dark" aria-pressed="false">Escuro</button>
@@ -50,6 +50,7 @@
     </header>
 
     <div class="content">
+      <!-- INÍCIO -->
       <section class="page active" id="inicio">
         <div class="hero">
           <div>
@@ -69,14 +70,15 @@
           <article><span>02</span><h3>Financeiro e mensalidades</h3><p>Orientações gerais sobre consulta de mensalidades, boletos e pagamentos.</p><button data-ask="Onde baixo a segunda via do meu boleto da mensalidade?">Consultar assunto →</button></article>
           <article><span>03</span><h3>Matrícula e documentação</h3><p>Entenda que informações procurar para solicitações acadêmicas.</p><button data-ask="Como peço uma declaração de matrícula ou histórico escolar?">Consultar assunto →</button></article>
         </div>
-        <div class="notice"><b>i</b><p><strong>Informação responsável:</strong> respostas de exemplo neste protótipo utilizam dados simulados para demonstrar o funcionamento dos agentes.</p></div>
+        <div class="notice"><b>i</b><p><strong>Informação responsável:</strong> respostas de exemplo neste protótipo utilizam dados simulados claramente identificados até a validação institucional oficial.</p></div>
       </section>
 
+      <!-- CHAT -->
       <section class="page" id="chat">
         <div class="intro">
           <small>ATENDIMENTO</small>
           <h2>Vamos conversar?</h2>
-          <p>Faça sua pergunta com suas palavras. A LUMI identifica o assunto, aciona o especialista ou transfere para um atendente humano na mesma conversa.</p>
+          <p>Faça sua pergunta com suas palavras. A LUMI identifica o assunto, analisa o contexto e aciona o especialista ou transfere para um atendente humano na mesma conversa.</p>
         </div>
         <div class="chat-layout">
           <div class="chatbox">
@@ -87,7 +89,7 @@
               </div>
               <div class="chat-controls">
                 <button type="button" class="btn-outline" id="toggleHumanBtn" title="Transferir conversa para um atendente humano">👤 Falar com pessoa</button>
-                <button type="button" class="btn-outline" id="restartChatBtn" title="Limpar histórico e iniciar nova conversa">↻ Recomeçar</button>
+                <button type="button" class="btn-outline" id="restartChatBtn" title="Limpar histórico visual e iniciar nova conversa">↻ Recomeçar</button>
               </div>
             </div>
             <div class="messages" id="messages" aria-live="polite">
@@ -101,7 +103,7 @@
           </div>
           <aside class="chat-aside">
             <h3>Perguntas para testar</h3>
-            <p>Clique para testar o reconhecimento de intenção e respostas simuladas.</p>
+            <p>Clique para testar o reconhecimento de intenção, sentimento e respostas simuladas.</p>
             <button data-ask="Quando vão ser as provas da A1 e onde olho as datas?">Quando vão ser as provas da A1?</button>
             <button data-ask="Meu boleto venceu, como tiro a segunda via com desconto?">Meu boleto venceu, como tiro 2ª via?</button>
             <button data-ask="Preciso de uma declaração de vínculo para o estágio, como faço?">Declaração de vínculo para estágio</button>
@@ -112,21 +114,25 @@
         </div>
       </section>
 
+      <!-- ASSUNTOS -->
       <section class="page" id="assuntos">
-        <div class="intro"><small>CENTRAL DE ORIENTAÇÕES</small><h2>Assuntos que a LUMI organiza</h2><p>Orientações e tópicos treinados na base simulada desta demonstração.</p></div>
+        <div class="intro"><small>CENTRAL DE ORIENTAÇÕES</small><h2>Assuntos que a LUMI organiza</h2><p>Orientações e tópicos treinados na base estruturada desta demonstração.</p></div>
         <div class="cards" id="serviceCards"></div>
       </section>
 
+      <!-- PAINEL E PESQUISA -->
       <section class="page" id="painel">
-        <div class="intro"><small>VISÃO DE PROJETO</small><h2>Painel da pesquisa e uso</h2><p>Indicadores agregados da pesquisa de campo com 42 alunos e telemetria local das interações.</p></div>
+        <div class="intro"><small>VISÃO DE PROJETO E MONITORAMENTO</small><h2>Painel da pesquisa e logs do chat</h2><p>Indicadores agregados da pesquisa de campo com 42 alunos e monitoramento em tempo real das interações registradas no chat.</p></div>
+        
         <div class="metrics">
-          <article><small>Participantes</small><b>42</b><p>Respostas na planilha</p></article>
+          <article><small>Participantes (Pesquisa)</small><b>42</b><p>Respostas agregadas na planilha</p></article>
           <article><small>Interesse no WhatsApp</small><b>57,1%</b><p>24 sim · 18 não</p></article>
-          <article><small>Temas prioritários</small><b>2</b><p>Calendário/avaliações e financeiro</p></article>
+          <article><small>Interações no Chat</small><b id="logTotalCount">0</b><p id="logFallbackSummary">0 fallbacks registrados</p></article>
         </div>
+
         <div class="columns">
           <article class="panel">
-            <small>DEMANDA DECLARADA</small><h3>Assuntos que geram mais dúvidas</h3>
+            <small>DEMANDA DECLARADA (PESQUISA)</small><h3>Assuntos que geram mais dúvidas</h3>
             <div class="bar"><p>Calendário, provas e disciplinas <b>15 · 35,7%</b></p><i style="--w:35.7%"></i></div>
             <div class="bar"><p>Financeiro e mensalidades <b>15 · 35,7%</b></p><i style="--w:35.7%"></i></div>
             <div class="bar"><p>Matrícula e documentação <b>7 · 16,7%</b></p><i style="--w:16.7%"></i></div>
@@ -135,9 +141,53 @@
           <article class="panel">
             <small>CANAL DE ATENDIMENTO</small><h3>WhatsApp: interesse dividido</h3>
             <div class="donut"><b>57,1%<small>Sim</small></b></div>
-            <p>24 gostariam de utilizar; 18 não gostariam. O WhatsApp deve ser opcional, não o único canal.</p>
+            <p>24 gostariam de utilizar; 18 não gostariam. Por isso priorizamos Web Chat acessível com possibilidade de expansão opcional para WhatsApp.</p>
           </article>
         </div>
+
+        <!-- DASHBOARD DINÂMICO DE INTERAÇÕES -->
+        <article class="panel">
+          <div class="panel-head-row">
+            <div>
+              <small>TELEMETRIA DE ATENDIMENTO (TEMPO REAL)</small>
+              <h3>Histórico de conversas, assuntos e sentimento</h3>
+            </div>
+            <div class="test-actions">
+              <button type="button" class="btn-outline" id="exportLogsBtn">Exportar logs (JSON)</button>
+              <button type="button" class="btn-outline" id="clearLogsBtn">Limpar logs</button>
+            </div>
+          </div>
+
+          <div class="log-summary-grid" id="logSummaryGrid">
+            <div class="log-stat-box">
+              <small>DISTRIBUIÇÃO POR ASSUNTO</small>
+              <div id="logCategoryBreakdown"><p>Nenhuma conversa registrada ainda.</p></div>
+            </div>
+            <div class="log-stat-box">
+              <small>DISTRIBUIÇÃO POR SENTIMENTO</small>
+              <div id="logSentimentBreakdown"><p>Nenhuma conversa registrada ainda.</p></div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="log-table">
+              <thead>
+                <tr>
+                  <th>Data/Hora</th>
+                  <th>Pergunta do estudante</th>
+                  <th>Assunto</th>
+                  <th>Agente</th>
+                  <th>Sentimento</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="chatLogsTableBody">
+                <tr><td colspan="6">Nenhuma interação registrada ainda. Envie uma mensagem no chat ou rode um teste.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
         <article class="panel">
           <small>LEITURA QUALITATIVA</small><h3>O que a pesquisa sinaliza</h3>
           <div class="insights">
@@ -147,27 +197,25 @@
             <p><b>Atendimento humano</b><br>Não prender o estudante em respostas automáticas quando o caso exige uma pessoa.</p>
           </div>
         </article>
-        <article class="panel">
-          <small>TELEMETRIA DO PROTÓTIPO</small><h3>Conversas e testes registrados neste navegador</h3>
-          <div id="panelTelemetrySummary"><p>Carregando métricas locais...</p></div>
-        </article>
       </section>
 
+      <!-- AGENTES -->
       <section class="page" id="agentes">
-        <div class="intro"><small>ARQUITETURA PROPOSTA</small><h2>Agentes da LUMI</h2><p>Um agente generalista organiza a conversa e encaminha para três especialistas ou para o atendimento humano.</p></div>
+        <div class="intro"><small>ARQUITETURA PROPOSTA</small><h2>Agentes da LUMI</h2><p>Um agente generalista organiza a conversa, analisa sentimento e encaminha para três especialistas ou para o atendimento humano.</p></div>
         <div class="agents">
-          <article><small>00 · ORQUESTRADOR</small><h3>Agente generalista</h3><p>Identifica intenção, responde saudações/dúvidas gerais, encaminha aos especialistas e gerencia a transferência humana.</p></article>
+          <article><small>00 · ORQUESTRADOR</small><h3>Agente generalista</h3><p>Identifica intenção, detecta sentimento, responde saudações/dúvidas gerais, encaminha aos especialistas e gerencia a transferência humana.</p></article>
           <article><small>01 · ESPECIALISTA</small><h3>Agente acadêmico</h3><p>Matrícula, rematrícula, trancamento, documentação, declarações e histórico escolar.</p></article>
           <article><small>02 · ESPECIALISTA</small><h3>Agente financeiro</h3><p>Mensalidades, segunda via de boletos, bolsas, descontos, FIES/Prouni e negociação de débitos.</p></article>
           <article><small>03 · ESPECIALISTA</small><h3>Agente campus e vida acadêmica</h3><p>Calendário acadêmico, datas de provas, segunda chamada, notas, faltas e eventos.</p></article>
         </div>
       </section>
 
+      <!-- BASE DE CONHECIMENTO -->
       <section class="page" id="base">
         <div class="intro">
           <small>CONTEÚDO E GOVERNANÇA</small>
           <h2>Base de conhecimento unificada</h2>
-          <p>Adicione, edite, mova tópicos para a lixeira, restaure itens ou exporte o JSON para atualizar o repositório.</p>
+          <p>Adicione, edite, mova tópicos para a lixeira, restaure itens ou exporte o JSON para atualizar o repositório sem alterar código.</p>
         </div>
 
         <div class="toolbar">
@@ -194,12 +242,20 @@
           <input type="hidden" id="kbEditId">
           <div class="kb-form-grid">
             <input id="kbTitleInput" type="text" placeholder="Título do tópico (ex.: Horário da biblioteca)">
-            <select id="kbCategoryInput" aria-label="Categoria do tópico">
-              <option value="campus">Campus e vida acadêmica</option>
-              <option value="financeiro">Financeiro</option>
-              <option value="academico">Acadêmico</option>
-              <option value="geral">Atendimento geral</option>
-            </select>
+            <div class="kb-form-row">
+              <select id="kbCategoryInput" aria-label="Categoria do tópico">
+                <option value="campus">Campus e vida acadêmica</option>
+                <option value="financeiro">Financeiro</option>
+                <option value="academico">Acadêmico</option>
+                <option value="geral">Atendimento geral</option>
+              </select>
+              <select id="kbValidationInput" aria-label="Status de validação">
+                <option value="simulado">Simulado (Demonstração)</option>
+                <option value="oficial_validado">Oficial Validado</option>
+                <option value="pendente_revisao">Pendente de Revisão</option>
+              </select>
+            </div>
+            <input id="kbSourceInput" type="text" placeholder="Fonte / Referência institucional (ex.: Calendário Acadêmico UNP 2026.2)">
             <input id="kbKeywordsInput" type="text" placeholder="Palavras-chave separadas por vírgula (ex.: biblioteca, livro, emprestimo)">
             <textarea id="kbGuidanceInput" rows="3" placeholder="Orientação para o estudante / resposta base..."></textarea>
           </div>
@@ -217,6 +273,7 @@
         <div class="knowledge-grid" id="knowledgeCards"><p>Carregando...</p></div>
       </section>
 
+      <!-- ÁREA DE TESTES -->
       <section class="page" id="testes">
         <div class="intro"><small>QUALIDADE E CONFIABILIDADE</small><h2>Área de testes</h2><p>Valide o roteamento dos agentes, a compreensão de linguagem natural, o sentimento detectado e os fallbacks.</p></div>
         <div class="test-grid">
@@ -226,11 +283,13 @@
             <div class="test-actions">
               <button type="button" class="primary" id="runTest">Executar teste</button>
               <button type="button" class="btn-outline" id="clearTest">Limpar</button>
+              <button type="button" class="btn-outline" id="runAllSuiteBtn">Rodar bateria completa (8 casos)</button>
             </div>
             <div class="quick-tests">
               <small>TESTES RÁPIDOS:</small>
               <button type="button" data-test-sample="Quando começa a semana de provas A1?">Provas A1</button>
               <button type="button" data-test-sample="Estou desesperado, meu boleto venceu e perdi o desconto!">Boleto vencido (Urgente)</button>
+              <button type="button" data-test-sample="Não consigo achar o calendário acadêmico no portal">Dúvida neutra (Sem falso urgente)</button>
               <button type="button" data-test-sample="Como solicito histórico escolar e declaração?">Documentos</button>
               <button type="button" data-test-sample="Quero falar com um atendente humano">Transbordo Humano</button>
               <button type="button" data-test-sample="Vocês vendem pizza na cantina?">Fora de escopo</button>
@@ -238,9 +297,16 @@
           </article>
           <article class="panel" id="testResult">
             <small>RESULTADO DO DIAGNÓSTICO</small>
-            <p>Escreva uma pergunta ao lado ou clique em um teste rápido para inspecionar o motor.</p>
+            <p>Escreva uma pergunta ao lado, clique em um teste rápido ou rode a bateria completa de validação.</p>
           </article>
         </div>
+
+        <article class="panel" id="suiteResultPanel" style="display:none;">
+          <small>BATERIA DE VALIDAÇÃO AUTOMATIZADA</small>
+          <h3>Resultado dos 8 casos de teste</h3>
+          <div id="suiteResultBody"></div>
+        </article>
+
         <article class="panel">
           <h3>Checklist de validação (Clique para testar)</h3>
           <div class="checklist-items">
@@ -250,19 +316,6 @@
             <button type="button" class="check-btn" data-test-sample="Preciso falar com uma pessoa de verdade">✓ Pedido de transferência para atendimento humano</button>
             <button type="button" class="check-btn" data-test-sample="Qual o resultado do jogo de ontem?">✓ Pergunta fora do escopo universitário (Fallback)</button>
           </div>
-        </article>
-        <article class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-            <div>
-              <small>ACOMPANHAMENTO LOCAL</small>
-              <h3 style="margin-bottom:4px;">Histórico de interações e sentimentos</h3>
-            </div>
-            <div class="test-actions">
-              <button type="button" class="btn-outline" id="exportLogsBtn">Exportar logs JSON</button>
-              <button type="button" class="btn-outline" id="clearLogsBtn">Limpar logs</button>
-            </div>
-          </div>
-          <div id="telemetrySummary"><p>Carregando resumo...</p></div>
         </article>
       </section>
 
