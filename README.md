@@ -2,15 +2,29 @@
 
 **Sua universidade, mais perto.**
 
-Projeto de extensão para apoiar estudantes da UNP — campus Salgado Filho com orientações acadêmicas, financeiras e de vida universitária.
+Projeto de extensão para apoiar estudantes da UNP — campus Salgado Filho com orientações acadêmicas, financeiras e de vida universitária via Web Chat.
 
-## Modificações Aplicadas (Atividade Final)
-1. **Compreensão de Linguagem Natural e Base Simulada:** Aprimorado o motor de respostas (`app.js`) com pontuação baseada em tokens, sinônimos, suporte a variações de digitação e dezenas de perguntas e respostas simuladas integradas.
-2. **Botão Recomeçar Conversa:** Adicionado botão de reset (`↻ Recomeçar`) no cabeçalho do chat para limpar o histórico e reiniciar a sessão instantaneamente.
-3. **Atendimento com Atendente Humano na Conversa:** Adicionado botão de transbordo (`👤 Falar com pessoa`) no topo do chat e fluxo interativo onde o estudante interage com uma atendente simulada (Camila Santos, da secretaria) dentro da mesma janela, com opção de retornar para a LUMI.
-4. **Área de Testes Consertada:** A aba de testes foi totalmente corrigida com validação de entrada vazia, botões de testes rápidos, inspeção detalhada do agente acionado, confiança, sentimento detectado e checklist interativo.
+## Estrutura do projeto
+- `index.html` — estrutura da interface web, chat, painel da pesquisa e área de testes.
+- `styles.css` — identidade visual, temas claro/escuro e responsividade.
+- `app.js` — navegação, motor de respostas, detecção de sentimento, transbordo humano e integração opcional com webhook de IA.
+- `knowledge-base/base-conhecimento.md` — documentação editorial e regras de governança.
+- `knowledge-base/conteudos.json` — base de conhecimento estruturada (única fonte de dados consumida pela aplicação).
+- `knowledge-base/intents.json` — mapa de intenções, agentes especialistas e system prompts.
 
-## Executar localmente
+## Arquitetura Multiagente
+1. **00 · Agente Generalista (Orquestrador):** identifica a intenção do estudante, detecta o sentimento da mensagem, responde dúvidas gerais e encaminha para os especialistas ou para o atendimento humano.
+2. **01 · Agente Especialista Acadêmico:** matrícula, rematrícula, trancamento, declarações e histórico escolar.
+3. **02 · Agente Especialista Financeiro:** mensalidades, segunda via de boletos, PIX, bolsas, descontos e negociação.
+4. **03 · Agente Especialista Campus e Vida Acadêmica:** calendário acadêmico, datas de provas (A1/A2/A3), segunda chamada, notas e faltas.
+
+## Pesquisa de campo
+A pesquisa conta com 42 respostas agregadas (sem exposição de dados pessoais):
+- **Assuntos mais citados:** Calendário/provas/disciplinas (15 · 35,7%), Financeiro/mensalidades (15 · 35,7%), Matrícula/documentação (7 · 16,7%) e Outros (5 · 11,9%).
+- **Interesse no WhatsApp:** 24 sim (57,1%) e 18 não (42,9%).
+- **Preferência de resposta:** 17 detalhadas, 14 rápidas/diretas, 3 mistas/dependentes e 8 sem preferência clara.
+
+## Como executar localmente
 Abra um terminal na pasta do projeto e execute:
-`python -m http.server 8000`
-Acesse `http://localhost:8000`.
+```bash
+python -m http.server 8000
