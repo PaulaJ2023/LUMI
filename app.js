@@ -1,4 +1,4 @@
-// Configuração do Supabase (Substitua pelos seus dados reais do painel)
+// Configuração do Supabase
 const SUPABASE_URL = 'https://utpxzmvzrnogyaynypdo.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_SIx9hjqK6JcQyjW6k8qSSw_JRAdA1fg';
 
@@ -14,7 +14,6 @@ const titles = {
   testes: "Área de testes"
 };
 
-// Endpoint opcional para conectar n8n / backend de IA
 const AI_WEBHOOK_URL = "";
 const KB_STORAGE_KEY = "lumi_conteudos_v2";
 const LOGS_STORAGE_KEY = "lumi_chat_logs_v1";
@@ -54,8 +53,8 @@ function go(page) {
 
 function theme(t) {
   document.documentElement.dataset.theme = t;
-  $("#light").setAttribute("aria-pressed", String(t === "light"));
-  $("#dark").setAttribute("aria-pressed", String(t === "dark"));
+  if ($("#light")) $("#light").setAttribute("aria-pressed", String(t === "light"));
+  if ($("#dark")) $("#dark").setAttribute("aria-pressed", String(t === "dark"));
   try { localStorage.setItem("lumi-theme", t); } catch (e) {}
 }
 
@@ -243,6 +242,7 @@ function answerLocal(q) {
   );
   if (item && c !== "geral") {
     const valTag = VALIDATION_LABELS[item.validation_status] || "Simulado (Demonstração)";
+    const guidanceText = item.student_guidance || item.summary || "";
     return {
       category: c,
       agent: agentName,
@@ -250,7 +250,7 @@ function answerLocal(q) {
       confidence: "Média (Tópico identificado)",
       status: `${valTag} · ${item.title}`,
       isFallback: false,
-      text: `[${valTag} - ${item.title}]\n${item.student_guidance}\n\nFonte de referência: ${item.source || "A validar com setor institucional"}.\nSe quiser atendimento personalizado, clique em 'Falar com pessoa' no topo do chat.`
+      text: `[${valTag} - ${item.title}]\n${guidanceText}\n\nFonte de referência: ${item.source || "A validar com setor institucional"}.\nSe quiser atendimento personalizado, clique em 'Falar com pessoa' no topo do chat.`
     };
   }
 
@@ -330,6 +330,7 @@ function add(text, type, meta) {
     e.append(m);
   }
   const box = $("#messages");
+  if (!box) return;
   box.append(e);
   box.scrollTop = box.scrollHeight;
 }
@@ -342,6 +343,8 @@ function setHumanMode(active, silent = false) {
   const status = $("#chatAgentStatus");
   const btn = $("#toggleHumanBtn");
   const input = $("#chatInput");
+
+  if (!header) return;
 
   if (active) {
     humanStep = 0;
@@ -413,14 +416,18 @@ function replyAsHuman(userText) {
   }, 450);
 }
 
-function restartChat() {
+function restartChat(silentToast = false) {
   setHumanMode(false, true);
   const box = $("#messages");
-  box.innerHTML = "";
-  add("Olá! Eu sou a LUMI. Posso ajudar com calendário, provas, boletos, matrícula, documentos e muito mais. Como posso te ajudar hoje?", "bot");
-  $("#chatInput").value = "";
-  $("#chatInput").focus();
-  showToast("Conversa reiniciada");
+  if (box) {
+    box.innerHTML = "";
+    add("Olá! Eu sou a LUMI. Posso ajudar com calendário, provas, boletos, matrícula, documentos e muito mais. Como posso te ajudar hoje?", "bot");
+  }
+  const input = $("#chatInput");
+  if (input) {
+    input.value = "";
+  }
+  if (!silentToast) showToast("Conversa reiniciada");
 }
 
 async function ask(q) {
@@ -461,7 +468,7 @@ function openKbForm(item = null) {
   $("#kbValidationInput").value = item ? (item.validation_status || "simulado") : "simulado";
   $("#kbSourceInput").value = item ? (item.source || "") : "";
   $("#kbKeywordsInput").value = item ? (item.keywords || []).join(", ") : "";
-  $("#kbGuidanceInput").value = item ? item.student_guidance : "";
+  $("#kbGuidanceInput").value = item ? (item.student_guidance || item.summary || "") : "";
   $("#kbTitleInput").focus();
 }
 
@@ -470,7 +477,7 @@ function closeKbForm() {
   if (panel) panel.style.display = "none";
 }
 
-function saveKbItem() {
+async function saveKbItem() {
   const id = $("#kbEditId").value.trim();
   const title = $("#kbTitleInput").value.trim();
   const categoryVal = $("#kbCategoryInput").value;
@@ -490,6 +497,21 @@ function saveKbItem() {
   const nowIso = new Date().toISOString();
 
   if (id) {
+    const { error } = await supabaseClient
+      .from('topics')
+      .update({
+        title,
+        category: categoryVal,
+        agent: AGENT_BY_CATEGORY[categoryVal] || "generalista",
+        summary: guidance,
+        keywords: keywords.length ? keywords : norm(title).split(" ").filter(Boolean)
+      })
+      .eq('id', id);
+
+    if (error) {
+      console.warn("Atualizando localmente (Supabase bloqueou escrita):", error);
+    }
+
     knowledge.items = knowledge.items.map(it =>
       it.id === id
         ? {
@@ -502,6 +524,7 @@ function saveKbItem() {
             reviewed_at: nowIso.slice(0, 10),
             keywords,
             student_guidance: guidance,
+            summary: guidance,
             updatedAt: nowIso
           }
         : it
@@ -509,19 +532,33 @@ function saveKbItem() {
     showToast("Tópico atualizado");
   } else {
     const slug = norm(title).replace(/\s+/g, "-").slice(0, 24) || "topico";
-    knowledge.items.unshift({
-      id: `${slug}-${Date.now().toString().slice(-4)}`,
+    const newId = `${slug}-${Date.now().toString().slice(-4)}`;
+    const newItem = {
+      id: newId,
       category: categoryVal,
       agent: AGENT_BY_CATEGORY[categoryVal] || "generalista",
+      title,
+      summary: guidance,
+      keywords: keywords.length ? keywords : norm(title).split(" ").filter(Boolean),
+      example_question: title,
+      example_answer: guidance
+    };
+
+    const { error } = await supabaseClient
+      .from('topics')
+      .insert([newItem]);
+
+    if (error) {
+      console.warn("Inserindo localmente (Supabase bloqueou escrita):", error);
+    }
+
+    knowledge.items.unshift({
+      ...newItem,
       validation_status: validationVal,
       source: sourceVal,
       reviewed_at: nowIso.slice(0, 10),
-      title,
       student_guidance: guidance,
       status_label: `${VALIDATION_LABELS[validationVal]} · Base editável`,
-      example_question: title,
-      keywords: keywords.length ? keywords : norm(title).split(" ").filter(Boolean),
-      required_sources: [sourceVal],
       deletedAt: null,
       updatedAt: nowIso
     });
@@ -551,8 +588,9 @@ function restoreKbFromTrash(id) {
   showToast("Tópico restaurado");
 }
 
-function deleteKbForever(id) {
+async function deleteKbForever(id) {
   if (!confirm("Excluir este tópico permanentemente?")) return;
+  await supabaseClient.from('topics').delete().eq('id', id);
   knowledge.items = knowledge.items.filter(it => it.id !== id);
   syncKbStorage();
   render();
@@ -651,13 +689,14 @@ function render() {
     const f = $("#filterKnowledge")?.value || "todos";
     const pool = kbTab === "active" ? currentActive : trashedItems();
 
-    const list = pool.filter(x =>
-      (f === "todos" || x.category === f) &&
-      (!q || norm(
-        x.title + " " + x.student_guidance + " " + (x.source || "") + " " + (x.keywords || []).join(" ") + " " +
-        (knowledge.simulated_answers || []).filter(e => e.item_id === x.id).map(e => e.question + " " + e.answer).join(" ")
-      ).includes(q))
-    );
+    const list = pool.filter(x => {
+      const guidanceText = x.student_guidance || x.summary || "";
+      return (f === "todos" || x.category === f) &&
+        (!q || norm(
+          x.title + " " + guidanceText + " " + (x.source || "") + " " + (x.keywords || []).join(" ") + " " +
+          (knowledge.simulated_answers || []).filter(e => e.item_id === x.id).map(e => e.question + " " + e.answer).join(" ")
+        ).includes(q));
+    });
 
     if ($("#knowledgeCount")) $("#knowledgeCount").textContent = list.length;
 
@@ -665,6 +704,7 @@ function render() {
       root.innerHTML = `<p>${kbTab === "active" ? "Nenhum tópico encontrado." : "A lixeira está vazia."}</p>`;
     } else {
       list.forEach(x => {
+        const guidanceText = x.student_guidance || x.summary || "";
         const a = document.createElement("article");
         a.className = "knowledge-card";
 
@@ -689,16 +729,16 @@ function render() {
         const h = document.createElement("h3");
         h.textContent = x.title;
         const p = document.createElement("p");
-        p.textContent = x.student_guidance;
+        p.textContent = guidanceText;
 
         const src = document.createElement("div");
         src.className = "kb-source-line";
-        src.textContent = `Fonte: ${x.source || "Base demonstrativa"} · Revisão: ${x.reviewed_at || "2026-12-01"}`;
+        src.textContent = `Fonte: ${x.source || "Supabase Cloud"} · Revisão: ${x.reviewed_at || "2026-12-01"}`;
 
         const em = document.createElement("em");
         em.textContent = kbTab === "trash"
           ? `Na lixeira desde ${new Date(x.deletedAt).toLocaleString("pt-BR")}`
-          : (x.status_label || "Base ativa");
+          : (x.status_label || "Sincronizado com Supabase");
 
         a.append(top, h, p, src, em);
 
@@ -769,7 +809,7 @@ function render() {
       const b = document.createElement("button");
       n.textContent = String(i + 1).padStart(2, "0");
       h.textContent = x.title;
-      p.textContent = x.student_guidance;
+      p.textContent = x.student_guidance || x.summary || "";
       b.textContent = "Testar no chat →";
       b.addEventListener("click", () => ask(x.example_question || x.title));
       a.append(n, h, p, b);
@@ -862,16 +902,30 @@ async function runFullTestSuite() {
 
 // Carrega os tópicos diretamente da tabela 'topics' no Supabase
 async function fetchOriginalKnowledge() {
-  let { data: topics, error } = await supabaseClient
+  const { data: topics, error } = await supabaseClient
     .from('topics')
     .select('*');
-  
+
   if (error) {
     console.error("Erro ao carregar do Supabase:", error);
     throw error;
   }
 
-  knowledge = { items: topics || [], simulated_answers: [] };
+  const formattedItems = (topics || []).map(t => ({
+    ...t,
+    student_guidance: t.student_guidance || t.summary || ""
+  }));
+
+  const simulatedAnswers = (topics || [])
+    .filter(t => t.example_question && t.example_answer)
+    .map(t => ({
+      item_id: t.id,
+      question: t.example_question,
+      answer: t.example_answer,
+      triggers: t.keywords || []
+    }));
+
+  knowledge = { items: formattedItems, simulated_answers: simulatedAnswers };
   render();
 }
 
@@ -890,15 +944,169 @@ supabaseClient
   )
   .subscribe();
 
-// Inicialização ao carregar a página
+// ==========================================
+// INICIALIZAÇÃO E EVENTOS DA INTERFACE
+// ==========================================
 document.addEventListener("DOMContentLoaded", async () => {
+  loadLogs();
+  renderLogsDashboard();
+
   const savedTheme = localStorage.getItem("lumi-theme") || "dark";
   theme(savedTheme);
 
+  // Chat e controles
+  const chatForm = $("#chatForm");
+  if (chatForm) {
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = $("#chatInput");
+      if (input && input.value.trim()) {
+        ask(input.value.trim());
+        input.value = "";
+      }
+    });
+  }
+
+  const toggleHumanBtn = $("#toggleHumanBtn");
+  if (toggleHumanBtn) {
+    toggleHumanBtn.addEventListener("click", () => setHumanMode(!humanMode));
+  }
+
+  const restartChatBtn = $("#restartChatBtn");
+  if (restartChatBtn) {
+    restartChatBtn.addEventListener("click", () => restartChat(false));
+  }
+
+  // Área de testes
+  const runTestBtn = $("#runTest");
+  if (runTestBtn) runTestBtn.addEventListener("click", () => runDiagnosticTest());
+
+  const clearTestBtn = $("#clearTest");
+  if (clearTestBtn) {
+    clearTestBtn.addEventListener("click", () => {
+      $("#testQuestion").value = "";
+      $("#testResult").innerHTML = "<small>RESULTADO DO DIAGNÓSTICO</small><p>Escreva uma pergunta ao lado para testar.</p>";
+    });
+  }
+
+  const runAllSuiteBtn = $("#runAllSuiteBtn");
+  if (runAllSuiteBtn) runAllSuiteBtn.addEventListener("click", runFullTestSuite);
+
+  // Base de conhecimento
+  const newKbBtn = $("#newKbBtn");
+  if (newKbBtn) newKbBtn.addEventListener("click", () => openKbForm());
+
+  const kbCancelBtn = $("#kbCancelBtn");
+  if (kbCancelBtn) kbCancelBtn.addEventListener("click", closeKbForm);
+
+  const kbSaveBtn = $("#kbSaveBtn");
+  if (kbSaveBtn) kbSaveBtn.addEventListener("click", saveKbItem);
+
+  const exportKbBtn = $("#exportKbBtn");
+  if (exportKbBtn) exportKbBtn.addEventListener("click", exportKbJson);
+
+  const kbTabActive = $("#kbTabActive");
+  if (kbTabActive) {
+    kbTabActive.addEventListener("click", () => {
+      kbTab = "active";
+      kbTabActive.classList.add("active-human");
+      $("#kbTabTrash")?.classList.remove("active-human");
+      render();
+    });
+  }
+
+  const kbTabTrash = $("#kbTabTrash");
+  if (kbTabTrash) {
+    kbTabTrash.addEventListener("click", () => {
+      kbTab = "trash";
+      kbTabTrash.classList.add("active-human");
+      $("#kbTabActive")?.classList.remove("active-human");
+      render();
+    });
+  }
+
+  const kbResetBtn = $("#kbResetBtn");
+  if (kbResetBtn) {
+    kbResetBtn.addEventListener("click", async () => {
+      await fetchOriginalKnowledge();
+      showToast("Base recarregada do Supabase");
+    });
+  }
+
+  const searchKnowledge = $("#searchKnowledge");
+  if (searchKnowledge) searchKnowledge.addEventListener("input", render);
+
+  const filterKnowledge = $("#filterKnowledge");
+  if (filterKnowledge) filterKnowledge.addEventListener("change", render);
+
+  // Logs no Painel
+  const exportLogsBtn = $("#exportLogsBtn");
+  if (exportLogsBtn) {
+    exportLogsBtn.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(chatLogs, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "lumi-logs.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Logs exportados");
+    });
+  }
+
+  const clearLogsBtn = $("#clearLogsBtn");
+  if (clearLogsBtn) {
+    clearLogsBtn.addEventListener("click", () => {
+      chatLogs = [];
+      try { localStorage.removeItem(LOGS_STORAGE_KEY); } catch (e) {}
+      renderLogsDashboard();
+      showToast("Logs limpos");
+    });
+  }
+
+  // Menu lateral, temas e atalhos
+  const menuBtn = $("#menu");
+  if (menuBtn) menuBtn.addEventListener("click", () => $("#sidebar").classList.toggle("open"));
+
+  const lightBtn = $("#light");
+  if (lightBtn) lightBtn.addEventListener("click", () => theme("light"));
+
+  const darkBtn = $("#dark");
+  if (darkBtn) darkBtn.addEventListener("click", () => theme("dark"));
+
+  all(".nav").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const page = btn.dataset.page;
+      if (page) go(page);
+    });
+  });
+
+  all("[data-go]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const page = btn.dataset.go;
+      if (page) go(page);
+    });
+  });
+
+  all("[data-ask]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const q = btn.dataset.ask;
+      if (q) ask(q);
+    });
+  });
+
+  all("[data-test-sample]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const q = btn.dataset.testSample;
+      runDiagnosticTest(q);
+    });
+  });
+
+  // Carregamento inicial dos dados do Supabase
   try {
     await fetchOriginalKnowledge();
   } catch (e) {
-    console.warn("Usando fallback local devido a erro no Supabase.");
+    console.warn("Erro ao carregar dados iniciais do Supabase:", e);
   }
 
   const pill = $("#enginePill");
@@ -906,5 +1114,5 @@ document.addEventListener("DOMContentLoaded", async () => {
     pill.textContent = AI_WEBHOOK_URL ? "● IA Conectada" : "● Supabase Conectado";
   }
 
-  restartChat();
+  restartChat(true);
 });
