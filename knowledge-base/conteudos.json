@@ -91,9 +91,24 @@
   "simulated_answers": [
     {
       "item_id": "cal-provas",
-      "question": "Quando acontecem as provas da A1 e A2?",
-      "triggers": ["prova", "provas", "a1", "a2", "avaliacao", "calendario", "quando", "data"],
-      "answer": "[Simulação] Pelo calendário acadêmico demonstrativo deste semestre:\n• Avaliações A1: previstas para a 8ª semana letiva (entre 13 e 18 de abril).\n• Avaliações A2: previstas para a 16ª semana letiva (entre 08 e 13 de junho).\n• Prova Substitutiva (A3): última semana de junho.\n\nVocê pode conferir a sala exata de cada disciplina na aba 'Minhas Avaliações' do Portal do Aluno."
+      "question": "Quando acontecem as provas da A1, A2 e A3 ao longo do ano (1º e 2º semestres)?",
+      "triggers": [
+        "prova", "provas", "a1", "a2", "a3", "avaliacao", "avaliacoes",
+        "calendario", "quando", "data", "datas", "semestre", "1 semestre",
+        "2 semestre", "primeiro semestre", "segundo semestre", "dezembro",
+        "junho", "agosto", "cronograma", "exame", "substitutiva"
+      ],
+      "answer": "[Simulação] Pelo calendário acadêmico demonstrativo do ano letivo (1º e 2º semestres):\n\n• 1º Semestre (fevereiro a junho):\n  - Avaliações A1: 8ª semana letiva (meados de abril).\n  - Avaliações A2: 16ª semana letiva (primeira metade de junho).\n  - Prova A3 / Substitutiva: última semana de junho.\n\n• 2º Semestre (agosto a dezembro):\n  - Avaliações A1: 8ª semana letiva do 2º semestre (entre final de setembro e início de outubro).\n  - Avaliações A2: 16ª semana letiva do 2º semestre (final de novembro / início de dezembro).\n  - Prova A3 / Substitutiva e fechamento: primeira metade de dezembro.\n\nConfira sempre a data exata e a sala da sua disciplina no Portal do Aluno ou com o professor."
+    },
+    {
+      "item_id": "cal-provas",
+      "question": "Como funciona o início das aulas, recessos e encerramento entre fevereiro e dezembro?",
+      "triggers": [
+        "semestre", "comeca", "comecam", "termina", "terminam", "aula", "aulas",
+        "feriado", "cronograma", "ferias", "recesso", "fevereiro", "julho",
+        "agosto", "dezembro", "ano letivo", "encerramento", "formatura"
+      ],
+      "answer": "[Simulação] No cronograma anual demonstrativo:\n\n• 1º Semestre (fev–jun): início das aulas em fevereiro, período de provas A1/A2/A3 até junho e recesso/férias de meio de ano em julho.\n• 2º Semestre (ago–dez): retorno das aulas em agosto, avaliações A1 e A2 entre outubro e início de dezembro, provas A3/fechamento em dezembro e recesso de fim de ano a partir da segunda metade de dezembro.\n\nFeriados nacionais, estaduais/municipais (como em Natal/RN) e alterações pontuais seguem o calendário oficial vigente."
     },
     {
       "item_id": "cal-provas",
