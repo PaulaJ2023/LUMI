@@ -47,3 +47,19 @@
   .message.user{min-width:116px;max-width:90%}
   .message.user .message-actions{gap:8px;margin-top:7px}
 }
+
+
+/* Balões responsivos e ações alinhadas em qualquer tamanho de mensagem */
+.messages{min-width:0;align-items:stretch}
+.message{box-sizing:border-box;min-width:0;max-width:min(88%,620px);overflow-wrap:anywhere;word-break:normal;white-space:pre-wrap}
+.message.user{display:flex;flex-direction:column;align-self:flex-end;width:fit-content;min-width:124px;max-width:min(88%,620px);padding:11px 13px 9px;overflow:hidden}
+.message.user .message-text{display:block;width:100%;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.message.user .message-actions{position:static;display:flex;flex:0 0 auto;align-self:stretch;justify-content:flex-end;align-items:center;gap:12px;width:100%;margin:8px 0 0;padding:0}
+.message.user .message-action{display:inline-flex;position:static;min-width:0;padding:4px 2px;border:0;background:transparent;color:#fff;opacity:1;font-size:10px;line-height:1.3;white-space:nowrap}
+.message.user .message-action:hover{background:#ffffff25;text-decoration:underline}
+.message.user .message-editor{box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:76px;resize:vertical;background:#fff;color:#342f3d;border:1px solid #d8cde8}
+.message-edit-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;width:100%;margin-top:8px}
+.message-edit-actions button{cursor:pointer;min-height:30px;padding:6px 10px}
+.message-edit-actions .save-edit{background:var(--primary);color:#fff;border-color:var(--primary)}
+.message.bot{min-width:0;max-width:min(88%,620px);overflow-wrap:anywhere}
+@media(max-width:420px){.message.user{min-width:112px;max-width:92%}.message.user .message-actions{gap:10px}.message.user .message-action{font-size:10px}}
