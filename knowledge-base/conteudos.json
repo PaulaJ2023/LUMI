@@ -1,7 +1,7 @@
 {
   "project": "LUMI",
   "locale": "pt-BR",
-  "version": "3.1",
+  "version": "3.2",
   "governance": {
     "survey_responses": 42,
     "survey_file": "Lumi-Pesquisa (respostas).xlsx",
@@ -15,28 +15,28 @@
       "category": "campus",
       "agent": "campus",
       "validation_status": "simulado",
-      "source": "Calendário Acadêmico Demonstrativo UNP (A validar com coordenação)",
+      "source": "Calendário Académico Demonstrativo UNP (A validar com coordenação)",
       "reviewed_at": "2026-12-01",
-      "title": "Calendário acadêmico e datas de provas",
-      "student_guidance": "Consulta de períodos de avaliações (A1, A2 e A3), feriados acadêmicos, início e término do semestre letivo.",
+      "title": "Calendário académico e datas de provas",
+      "student_guidance": "Consulta de períodos de avaliações (A1, A2 e A3), feriados académicos, início e término do semestre letivo.",
       "status_label": "Especialista Campus · Resposta simulada",
       "example_question": "Quando acontecem as provas da A1 e A2?",
       "keywords": ["calendario", "prova", "provas", "avaliacao", "avaliacoes", "a1", "a2", "a3", "data", "datas", "semestre", "feriado", "cronograma"],
-      "required_sources": ["Calendário acadêmico vigente", "Comunicados oficiais de alteração"]
+      "required_sources": ["Calendário académico vigente", "Comunicados oficiais de alteração"]
     },
     {
       "id": "segunda-chamada",
       "category": "campus",
       "agent": "campus",
       "validation_status": "simulado",
-      "source": "Regulamento Acadêmico Demonstrativo (A validar com secretaria)",
+      "source": "Regulamento Académico Demonstrativo (A validar com secretaria)",
       "reviewed_at": "2026-12-01",
       "title": "Segunda chamada e revisão de notas",
       "student_guidance": "Procedimento simulado para solicitação de prova substitutiva (segunda chamada) por motivo justificado e prazo para revisão de nota.",
       "status_label": "Especialista Campus · Resposta simulada",
       "example_question": "Perdi a prova por atestado médico, como peço segunda chamada?",
       "keywords": ["segunda chamada", "perdi", "faltei", "atestado", "nota", "notas", "revisao", "frequencia", "falta", "faltas", "reprovado", "media"],
-      "required_sources": ["Calendário de avaliações", "Regulamento acadêmico vigente"]
+      "required_sources": ["Calendário de avaliações", "Regulamento académico vigente"]
     },
     {
       "id": "fin-boletos",
@@ -75,7 +75,7 @@
       "reviewed_at": "2026-12-01",
       "title": "Declarações, histórico e carteira estudantil",
       "student_guidance": "Solicitação digital de declaração de vínculo/matrícula, histórico escolar parcial e comprovante para meia-entrada ou estágio.",
-      "status_label": "Especialista Acadêmico · Resposta simulada",
+      "status_label": "Especialista Académico · Resposta simulada",
       "example_question": "Como consigo uma declaração de matrícula para estágio?",
       "keywords": ["declaracao", "historico", "documento", "documentos", "vinculo", "estagio", "comprovante", "carteirinha", "certificado", "atestado de matricula"],
       "required_sources": ["Catálogo oficial de documentos", "Procedimento vigente da secretaria"]
@@ -89,7 +89,7 @@
       "reviewed_at": "2026-12-01",
       "title": "Matrícula, rematrícula e trancamento",
       "student_guidance": "Prazos e passos simulados para rematrícula semestral, inclusão/exclusão de disciplinas e trancamento de curso.",
-      "status_label": "Especialista Acadêmico · Resposta simulada",
+      "status_label": "Especialista Académico · Resposta simulada",
       "example_question": "Como faço minha rematrícula ou trancamento de disciplina?",
       "keywords": ["matricula", "rematricula", "trancar", "trancamento", "cancelar", "cancelamento", "disciplina", "disciplinas", "grade", "curso", "transferencia", "secretaria"],
       "required_sources": ["Calendário vigente", "Procedimento oficial", "Canal da secretaria"]
@@ -119,7 +119,7 @@
         "2 semestre", "primeiro semestre", "segundo semestre", "dezembro",
         "junho", "agosto", "cronograma", "exame", "substitutiva"
       ],
-      "answer": "[Simulação] Pelo calendário acadêmico demonstrativo do ano letivo (1º e 2º semestres):\n\n• 1º Semestre (fevereiro a junho):\n  - Avaliações A1: 8ª semana letiva (meados de abril).\n  - Avaliações A2: 16ª semana letiva (primeira metade de junho).\n  - Prova A3 / Substitutiva: última semana de junho.\n\n• 2º Semestre (agosto a dezembro):\n  - Avaliações A1: 8ª semana letiva do 2º semestre (entre final de setembro e início de outubro).\n  - Avaliações A2: 16ª semana letiva do 2º semestre (final de novembro / início de dezembro).\n  - Prova A3 / Substitutiva e fechamento: primeira metade de dezembro.\n\nConfira sempre a data exata e a sala da sua disciplina no Portal do Aluno ou com o professor."
+      "answer": "[Simulação] Pelo calendário académico demonstrativo do ano letivo (1º e 2º semestres):\n\n• 1º Semestre (fevereiro a junho):\n  - Avaliações A1: 8ª semana letiva (meados de abril).\n  - Avaliações A2: 16ª semana letiva (primeira metade de junho).\n  - Prova A3 / Substitutiva: última semana de junho.\n\n• 2º Semestre (agosto a dezembro):\n  - Avaliações A1: 8ª semana letiva do 2º semestre (entre final de setembro e início de outubro).\n  - Avaliações A2: 16ª semana letiva do 2º semestre (final de novembro / início de dezembro).\n  - Prova A3 / Substitutiva e fechamento: primeira metade de dezembro.\n\nConfira sempre a data exata e a sala da sua disciplina no Portal do Aluno ou com o professor."
     },
     {
       "item_id": "cal-provas",
@@ -141,7 +141,7 @@
       "item_id": "segunda-chamada",
       "question": "Qual a média para passar e o limite de faltas?",
       "triggers": ["media", "nota", "notas", "passar", "aprovacao", "falta", "faltas", "frequencia", "reprovar"],
-      "answer": "[Simulação] Nos critérios acadêmicos demonstrativos:\n• Média para aprovação direta: 7,0 (composta pelas avaliações A1 e A2).\n• Frequência mínima exigida: 75% de presença nas aulas da disciplina.\n• Caso a média fique entre 4,0 e 6,9, o estudante pode realizar a avaliação final/substitutiva."
+      "answer": "[Simulação] Nos critérios académicos demonstrativos:\n• Média para aprovação direta: 7,0 (composta pelas avaliações A1 e A2).\n• Frequência mínima exigida: 75% de presença nas aulas da disciplina.\n• Caso a média fique entre 4,0 e 6,9, o estudante pode realizar a avaliação final/substitutiva."
     },
     {
       "item_id": "fin-boletos",
@@ -189,7 +189,7 @@
       "item_id": "acad-matricula",
       "question": "Quero trancar meu curso ou cancelar uma matéria, como funciona?",
       "triggers": ["trancar", "trancamento", "cancelar", "cancelamento", "desistir", "sair"],
-      "answer": "[Simulação] O pedido de trancamento de matrícula ou exclusão de disciplina pode ser aberto via protocolo digital até a data limite prevista no calendário acadêmico.\n\nAntes de concluir o trancamento, um orientador acadêmico entra em contato para verificar alternativas de horário ou bolsa. Deseja falar com um atendente agora?"
+      "answer": "[Simulação] O pedido de trancamento de matrícula ou exclusão de disciplina pode ser aberto via protocolo digital até a data limite prevista no calendário académico.\n\nAntes de concluir o trancamento, um orientador académico entra em contato para verificar alternativas de horário ou bolsa. Deseja falar com um atendente agora?"
     }
   ],
   "survey": {
@@ -200,7 +200,7 @@
       { "name": "Outros", "count": 5, "percent": 11.9 }
     ],
     "whatsapp": { "yes": 24, "no": 18 },
-    "response_style": { "detailed": 17, "direct": 14, "mixed": 3, "unclear": 8 }
+    "response_style": { "detailed": 19, "direct": 13, "mixed": 8, "unclear": 2 }
   },
   "global_rules": [
     "Responder em pt-BR, com clareza e acolhimento.",
@@ -208,7 +208,7 @@
     "Não inventar regras, datas, valores, prazos, documentos, contatos ou procedimentos.",
     "Distinguir informação confirmada de orientação geral e simulação.",
     "Encaminhar casos individuais, sensíveis, complexos ou não resolvidos para atendimento humano.",
-    "Não solicitar senhas, códigos de autenticação ou dados completos de cartão.",
+    "Não solicitar senhas, códigos de autenticação, CPF ou dados completos de cartão.",
     "Usar a pesquisa apenas para priorizar temas e experiência, nunca para comprovar regras institucionais."
   ]
 }
